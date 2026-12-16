@@ -32,8 +32,8 @@ function textOf(blocks: readonly Block[]): string[] {
 describe('the example as PDFs', () => {
   // Pure TypeScript and pinned fonts: these change only when the PDFs' design or the example does.
   it.each([
-    ['notes', 'letter', 18, '3706c44b39d281f92a44faf81e8a07908c1e53611849853dffb83d46ba10f6c4'],
-    ['notes', 'a4', 18, 'a1ddc7724df88635db81adfac9947a0d0898ce70eb7a020e585298d1c74dc1be'],
+    ['notes', 'letter', 18, '527be3447710407776154e50ce2fec24326b5444bb073330369ef9ce8a4c5a03'],
+    ['notes', 'a4', 18, 'bb83fe4673d5f4e2ba74f4accec08478cfda8fec3ddfeb119a98abb45057d05e'],
     ['references', 'letter', 3, '49faf60d0a946fb12aacd4e0fa70b261c4be7841dea223aa770db58462a9da47'],
     ['references', 'a4', 3, 'fe9550e9b8de4ae14acc1b81916c1595fb4f9773eee313629876f307028cf9fe'],
   ] as const)('%s on %s: %i pages, the same bytes every time', async (which, paper, pages, fingerprint) => {

@@ -1021,3 +1021,123 @@
 .lw-stage.low-power .pulse-glow {
   display: none;
 }
+
+/* Supporting diagrams for cards. */
+.lw-stage .cards.diagram {
+  width: 690px;
+  padding: 30px 34px;
+  border: 1px solid var(--lw-line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--lw-ink) 96%, var(--lw-surface));
+}
+.lw-stage .cards.diagram::before {
+  display: none;
+}
+.lw-stage .diagram.place-center {
+  width: 1260px;
+  top: 55%;
+  padding: 42px 54px;
+}
+.lw-stage .cards.diagram.place-center .cd-card .cd-title {
+  font-size: 34px;
+}
+.lw-stage .diagram.place-center .cd-sub {
+  font-size: 28px;
+}
+.lw-stage .cards.diagram .cd-head {
+  margin-bottom: 24px;
+  letter-spacing: 0.12em;
+}
+.lw-stage .cards.diagram .cd-index {
+  display: none;
+}
+.lw-stage .cards.diagram .cd-source {
+  margin-top: 14px;
+  line-height: 1.28;
+}
+.lw-stage .cards.diagram .cd-card {
+  padding: 14px 18px;
+  margin: 0 0 8px;
+}
+.lw-stage .cards.diagram .cd-card:last-child {
+  margin-bottom: 0;
+}
+.lw-stage .cards.diagram .cd-text {
+  width: 100%;
+}
+.lw-stage .cards.diagram .cd-sub {
+  line-height: 1.26;
+}
+.lw-stage .cards.diagram .cd-visual {
+  margin-bottom: 18px;
+}
+.lw-stage .cards.diagram .cd-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lw-stage .cards.diagram-timeline .cd-card {
+  position: relative;
+  margin: 0 0 0 12px;
+  padding: 15px 0 15px 35px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  border-left: 2px solid var(--lw-line);
+}
+.lw-stage .cards.diagram-timeline .cd-index {
+  display: block;
+  position: absolute;
+  left: -10px;
+  top: 26px;
+  min-width: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--lw-glow);
+  font-size: 0;
+}
+.lw-stage .cards.diagram-timeline .cd-text {
+  display: grid;
+  grid-template-columns: 24% auto;
+  gap: 12px;
+  align-items: baseline;
+}
+.lw-stage .cards.diagram.diagram-timeline .cd-card .cd-title {
+  color: var(--lw-glow);
+  font-variant-numeric: tabular-nums;
+}
+.lw-stage .diagram-radial.diagram {
+  width: 900px;
+  padding: 20px 25px;
+}
+.lw-stage .diagram-radial.place-left,
+.lw-stage .diagram-radial.place-right {
+  top: 227px;
+}
+.lw-stage .diagram-radial.diagram .cd-head {
+  margin-bottom: 0;
+}
+.lw-stage .cards.diagram-radial .cd-visual {
+  margin: 0;
+}
+.lw-stage .cards.diagram-radial .cd-source {
+  font-size: 24px;
+}
+.lw-stage .diagram-counter.diagram {
+  width: 432px;
+  padding: 24px 30px;
+}
+.lw-stage .cards.diagram.diagram-counter .cd-card .cd-title {
+  font: 600 80px / 1 var(--lw-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--lw-glow);
+}
+.lw-stage .cards.diagram-counter .cd-card {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.lw-stage .cards.diagram-counter .cd-sub {
+  margin-top: 12px;
+}

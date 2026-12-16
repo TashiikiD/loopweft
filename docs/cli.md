@@ -739,7 +739,7 @@ loopweft export <file> [options]
 
 ```console
 $ loopweft export pop.loopweft --html
-Wrote pop.html (1.2 MB): 1 scenes, 2 steps, 1 sources; speaker notes included.
+Wrote pop.html (1.3 MB): 1 scenes, 2 steps, 1 sources; speaker notes included.
 [exit 0]
 ```
 
@@ -751,7 +751,7 @@ With `--json`:
   "file": "pop.loopweft",
   "out": "pop.html",
   "format": "html",
-  "bytes": 1243734,
+  "bytes": 1251202,
   "notes": true,
   "images": [
     {

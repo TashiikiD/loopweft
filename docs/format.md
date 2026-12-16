@@ -403,6 +403,24 @@ Overlays are drawn over the map in list order, later ones on top. Each has a `ty
 | `legend` | `place`, `citations` | The project's roles and link styles. |
 | `image` | `asset` and `alt` (required), `caption`, `credit`, `place`, `citations` | An embedded image. `alt` says what it shows, for people who cannot see it. |
 
+### Card diagrams
+
+A `cards` overlay accepts an optional `diagram` object. Omit it for standard cards. Keep the usual
+`items`, `active`, `place` and `citations`. Each item has a title and an optional explanatory line.
+The Studio calls this choice **Card layout**. The CLI accepts the same object through `--overlay`.
+
+| `diagram.kind` | Behavior |
+|---|---|
+| `sidebar` | A panel of related points beside the map. |
+| `timeline` | Items in author order. Use titles for dates and subtitles for events. |
+| `transmission` | A split path compares damping with escalation. The items explain the two routes. |
+| `counter` | Nonnegative whole-number titles animate from zero. Other titles stay literal. Values are authored snapshots. |
+| `landscape` | A conceptual stability curve. Set `phase` to `stress`, `trigger`, `crisis` or `recovery`. |
+| `radial` | A directed ring. Set `nodes` to 2–24 short names. Set `edges` to a list of triples such as `[0,1,"+"]`. Use `-` for damping. Optional `highlight` lists node indices. |
+
+Radial indices in the file start at zero. Each edge must join two distinct nodes. An empty edge
+list shows the ring alone. Indices reference this diagram's nodes, independent of the underlying map.
+
 ### Card icons
 
 Small built-in icons, drawn in the card's text colour:
@@ -470,6 +488,7 @@ The last finds **warnings**: the project is valid, but something should be looke
 | `badgeOnHiddenLoop` | A loop's badge shows while some of its links are hidden (links of an optional type, hidden unless listed, are left out). |
 | `scriptKeyMarks` | A scene's script has more or fewer `[>]` key marks than its steps need. |
 | `stepTimeOrder` | A step is due (`at`) before the step before it. |
+| `unchangedStep` | A consecutive step repeats the resolved map levels, other map settings and audience overlays. Changes to timing, cues and notes alone do not change what viewers see. |
 | `stepPastTarget` | A step is due (`at`) after its scene's `targetSeconds`. |
 | `unusedAsset` | An embedded image that no step shows. |
 

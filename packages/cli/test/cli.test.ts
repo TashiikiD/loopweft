@@ -1090,6 +1090,7 @@ describe('story show', () => {
     expect(second.out).toContain('Warnings:\n  Step S1.2 is due at 5 s, before step S1.1 (30 s).\n');
     expect((await json('story', 'show', file, 'S1.2')).doc.warnings).toEqual([
       expect.objectContaining({ code: 'stepTimeOrder', path: ['story', 'scenes', 0, 'steps', 1, 'at'] }),
+      expect.objectContaining({ code: 'unchangedStep', path: ['story', 'scenes', 0, 'steps', 1] }),
     ]);
   });
 

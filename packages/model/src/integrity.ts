@@ -13,6 +13,17 @@ import { atLeast, countKeyMarks, KEY_MARK, keyMarksNeeded, resolveLevels } from 
 import { normalizeToken } from './text/vocabulary.ts';
 
 type Path = (string | number)[];
+function stableView(value: unknown): string {
+  return JSON.stringify(value, (_key, v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((k) => [k, v[k]]),
+        )
+      : v,
+  );
+}
 
 /** Every check: references (errors), then evidence and story (warnings). */
 export function checkProject(project: Project): Issue[] {
@@ -150,6 +161,7 @@ export function checkStory(project: Project): Issue[] {
   );
 
   const scenes = project.story.scenes;
+  let previous: { key: string; signature: string } | undefined;
   scenes.forEach((scene, s) => {
     const scenePath: Path = ['story', 'scenes', s];
     const sceneWarn = (code: string, at: Path, message: string) =>
@@ -192,6 +204,32 @@ export function checkStory(project: Project): Issue[] {
         issues.push({ severity: 'warning', code, message: `${who}: ${message}`, path: [...path, ...at] });
       const map = step.map;
       const levels = resolveLevels(project, map);
+      // Cues, labels, notes and timing belong to the presenter. An unchanged
+      // scene caption carries no new information, but a scene change does.
+      const {
+        variables: _vars,
+        links: _links,
+        show = true,
+        opacity = 1,
+        labels = 'view',
+        categoryLabels = false,
+        ...rest
+      } = map;
+      const signature = stableView([
+        show && opacity > 0
+          ? [opacity, labels, categoryLabels, rest, [...levels.variables], [...levels.links]]
+          : null,
+        step.overlays.map((o) => (o.type === 'caption' ? ['caption', s] : o)),
+      ]);
+      const key = `${scene.id}.${step.id}`;
+      if (previous?.signature === signature) {
+        sceneWarn(
+          'unchangedStep',
+          ['steps', t],
+          `Step ${key} repeats the map and overlays of ${previous.key}. Add a visual change or keep this step as an intentional pause.`,
+        );
+      }
+      previous = { key, signature };
 
       for (const kind of ['variables', 'links'] as const) {
         const seen = new Set<string>();

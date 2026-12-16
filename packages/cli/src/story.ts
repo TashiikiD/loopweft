@@ -310,7 +310,7 @@ function overlayLines(
       ];
     case 'cards':
       return [
-        fields([`${i} cards${o.title !== undefined ? ` "${o.title}"` : ''}`, place, cites]),
+        fields([`${i} cards${o.title !== undefined ? ` "${o.title}"` : ''}`, o.diagram?.kind, place, cites]),
         ...o.items.map(
           (c, k) =>
             `  ${fields([

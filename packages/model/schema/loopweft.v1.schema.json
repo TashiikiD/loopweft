@@ -1416,6 +1416,111 @@
               "type": "string",
               "const": "cards"
             },
+            "diagram": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "timeline",
+                        "transmission",
+                        "counter",
+                        "sidebar"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "landscape"
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "stress",
+                        "trigger",
+                        "crisis",
+                        "recovery"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "phase"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "radial"
+                    },
+                    "nodes": {
+                      "minItems": 2,
+                      "maxItems": 24,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "edges": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "+",
+                              "-"
+                            ]
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    },
+                    "highlight": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "nodes",
+                    "edges"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
             "title": {
               "type": "string",
               "minLength": 1
