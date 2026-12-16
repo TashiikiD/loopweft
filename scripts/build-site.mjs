@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Builds the GitHub Pages site: the landing page in site/, files published from the repository, the Studio
-// (apps/studio) at studio/, and the polycrisis example exported as one HTML file at demo/ (the same file the
-// Studio's Export and `loopweft export --html` make, which the landing page also offers as a download).
+// (apps/studio) at studio/, and the polycrisis example with its interactive cover as one HTML file at demo/.
 //
 //   node scripts/build-site.mjs [out-dir]     (default: _site)
 
@@ -12,6 +11,7 @@ import { build } from 'vite';
 import { readProject } from '../packages/model/src/index.ts';
 import { playerTemplate } from '../packages/player/build/template.ts';
 import { exportHtml } from '../packages/player/src/export.ts';
+import { withDemoCover } from './demo-cover.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = resolve(process.argv[2] ?? resolve(root, '_site'));
@@ -40,6 +40,6 @@ const read = readProject(readFileSync(resolve(root, 'examples/polycrisis.loopwef
 if (!read.ok) throw new Error('The example does not open.');
 const example = exportHtml(read.project, await playerTemplate(), { notes: true });
 mkdirSync(resolve(out, 'demo'), { recursive: true });
-writeFileSync(resolve(out, 'demo/index.html'), example.html);
+writeFileSync(resolve(out, 'demo/index.html'), withDemoCover(example.html));
 
 process.stdout.write(`site built in ${out}\n`);

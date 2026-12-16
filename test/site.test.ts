@@ -49,7 +49,7 @@ describe('the GitHub Pages site', () => {
     expect(readFileSync(join(root, 'site/index.html'), 'utf8')).toContain('href="agents/"');
   });
 
-  it('publishes the example at demo/ as one HTML file: the same bytes as its export', async () => {
+  it('publishes the example at demo/ as one HTML file with a cover around the unchanged export', async () => {
     const page = readFileSync(join(out, 'demo/index.html'), 'utf8');
     // One file: nothing beside it, nothing from other sites.
     expect(readdirSync(join(out, 'demo'))).toEqual(['index.html']);
@@ -57,7 +57,11 @@ describe('the GitHub Pages site', () => {
     expect(page).not.toMatch(/<script[^>]+src=|<link[^>]+href="https?:/i);
     const read = readProject(readFileSync(join(root, 'examples/polycrisis.loopweft'), 'utf8'));
     if (!read.ok) throw new Error('The example does not open.');
-    expect(page).toBe(exportHtml(read.project, await playerTemplate(), { notes: true }).html);
+    expect(page).toContain('<template id="demo-cover">');
+    expect(page).toContain('Trace the ripple');
+    expect(page.match(/data:image\/webp;base64,/g)?.length).toBeGreaterThanOrEqual(7);
+    const native = exportHtml(read.project, await playerTemplate(), { notes: true }).html;
+    expect(page.replace(/<template id="demo-cover">[\s\S]*?<\/script>\n<\/body>/, '</body>')).toBe(native);
   });
 
   it('offers the example from the landing page, to open and to download', () => {
