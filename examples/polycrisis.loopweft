@@ -4367,18 +4367,21 @@
     },
     {
       "id": "WEB_EU_JRC",
+      "label": "EU Joint Research Centre",
       "apa": "European Commission, Joint Research Centre. (n.d.). *Polycrisis exploration workshop*. Knowledge4Policy. https://knowledge-for-policy.ec.europa.eu/polycrisis-toolkit_en",
       "url": "https://knowledge-for-policy.ec.europa.eu/polycrisis-toolkit_en",
       "summary": "Workshop maps cascades and identifies interventions; official EU guidance."
     },
     {
       "id": "WEB_GAC",
+      "label": "Global Affairs Canada",
       "apa": "Global Affairs Canada. (n.d.). *Global Affairs Canada implementation plan for Canada’s National Action Plan on Women, Peace and Security – 2023 to 2029*. Government of Canada. https://international.canada.ca/en/global-affairs/corporate/transparency/women-peace-security/2023-2029-implementation-plans-gac",
       "url": "https://international.canada.ca/en/global-affairs/corporate/transparency/women-peace-security/2023-2029-implementation-plans-gac",
       "summary": "Focus Area 3 explicitly calls the context a state of polycrisis."
     },
     {
       "id": "WEB_WEF",
+      "label": "World Economic Forum",
       "apa": "World Economic Forum. (2026). *Global risks report 2026*. https://www.weforum.org/publications/global-risks-report-2026/in-full/",
       "url": "https://www.weforum.org/publications/global-risks-report-2026/in-full/",
       "summary": "2026 preface notes that the 2023 edition considered possible polycrisis; evidence of risk-discourse adoption, not a government policy."
@@ -4751,6 +4754,34 @@
             },
             "overlays": [
               {
+                "type": "cards",
+                "diagram": {
+                  "kind": "timeline"
+                },
+                "title": "Before the name",
+                "items": [
+                  {
+                    "title": "1972",
+                    "sub": "The Limits to Growth explores pressures on a finite planet."
+                  },
+                  {
+                    "title": "1993",
+                    "sub": "Edgar Morin and Anne Brigitte Kern introduce “polycrise”."
+                  }
+                ],
+                "place": "center",
+                "citations": [
+                  {
+                    "source": "D",
+                    "pages": "2"
+                  },
+                  {
+                    "source": "L",
+                    "pages": "2"
+                  }
+                ]
+              },
+              {
                 "type": "caption"
               }
             ]
@@ -4772,6 +4803,53 @@
               "clusters": "hide"
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "timeline"
+                },
+                "title": "How the term spread",
+                "items": [
+                  {
+                    "title": "1972",
+                    "sub": "The Limits to Growth explores pressures on a finite planet."
+                  },
+                  {
+                    "title": "1993",
+                    "sub": "Edgar Morin and Anne Brigitte Kern introduce “polycrise”."
+                  },
+                  {
+                    "title": "2013",
+                    "sub": "Mark Swilling revives the term after the financial crisis."
+                  },
+                  {
+                    "title": "2016",
+                    "sub": "Jean-Claude Juncker describes Europe’s overlapping crises."
+                  },
+                  {
+                    "title": "2021–22",
+                    "sub": "Adam Tooze popularizes the term. The Cascade Institute defines a global polycrisis."
+                  },
+                  {
+                    "title": "2023",
+                    "sub": "The World Economic Forum brings the debate to Davos."
+                  }
+                ],
+                "place": "center",
+                "citations": [
+                  {
+                    "source": "D",
+                    "pages": "2"
+                  },
+                  {
+                    "source": "L",
+                    "pages": "2"
+                  },
+                  {
+                    "source": "WEB_WEF"
+                  }
+                ]
+              },
               {
                 "type": "caption"
               }
@@ -4795,6 +4873,30 @@
             },
             "overlays": [
               {
+                "type": "cards",
+                "diagram": {
+                  "kind": "timeline"
+                },
+                "title": "Interlocking shocks predate the term",
+                "items": [
+                  {
+                    "title": "1970s",
+                    "sub": "Oil shocks spread through energy markets and national economies."
+                  },
+                  {
+                    "title": "2008–09",
+                    "sub": "Food, fuel and financial crises converge."
+                  }
+                ],
+                "place": "center",
+                "citations": [
+                  {
+                    "source": "L",
+                    "pages": "5"
+                  }
+                ]
+              },
+              {
                 "type": "caption"
               }
             ]
@@ -4817,6 +4919,46 @@
             },
             "overlays": [
               {
+                "type": "cards",
+                "diagram": {
+                  "kind": "sidebar"
+                },
+                "title": "How institutions use the idea",
+                "items": [
+                  {
+                    "title": "Toolkit",
+                    "sub": "The EU Joint Research Centre maps cascades and looks for interventions."
+                  },
+                  {
+                    "title": "Policy",
+                    "sub": "Global Affairs Canada uses the term in its crisis response plan."
+                  },
+                  {
+                    "title": "Risk assessment",
+                    "sub": "The World Economic Forum examines overlapping risks."
+                  },
+                  {
+                    "title": "Research",
+                    "sub": "The Cascade Institute studies causal mechanisms."
+                  }
+                ],
+                "place": "center",
+                "citations": [
+                  {
+                    "source": "WEB_EU_JRC"
+                  },
+                  {
+                    "source": "WEB_GAC"
+                  },
+                  {
+                    "source": "WEB_WEF"
+                  },
+                  {
+                    "source": "L"
+                  }
+                ]
+              },
+              {
                 "type": "caption"
               }
             ]
@@ -4838,6 +4980,38 @@
               "clusters": "hide"
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "sidebar"
+                },
+                "title": "Four framings from 50 experts",
+                "items": [
+                  {
+                    "title": "Structural roots",
+                    "sub": "Capitalism and colonialism shape exposure to harm."
+                  },
+                  {
+                    "title": "Networked shocks",
+                    "sub": "Tightly coupled systems transmit disruption."
+                  },
+                  {
+                    "title": "Governance",
+                    "sub": "Global institutions struggle to coordinate a response."
+                  },
+                  {
+                    "title": "Conceptual rigour",
+                    "sub": "What makes a set of crises a polycrisis?"
+                  }
+                ],
+                "place": "center",
+                "citations": [
+                  {
+                    "source": "D",
+                    "pages": "1, 5"
+                  }
+                ]
+              },
               {
                 "type": "caption"
               }
@@ -4927,6 +5101,9 @@
             "cue": "Why now: more connected, less stable.",
             "map": {
               "opacity": 0.4,
+              "camera": {
+                "frame": "right"
+              },
               "variables": {
                 "base": "dim"
               },
@@ -4937,6 +5114,30 @@
               "clusters": "dim"
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "sidebar"
+                },
+                "title": "Why now?",
+                "items": [
+                  {
+                    "title": "More connected",
+                    "sub": "Between 1980 and 2022, merchandise trade rose twelvefold in current prices. Air freight grew sixfold."
+                  },
+                  {
+                    "title": "Less stable",
+                    "sub": "Growing pressure on Earth systems leaves less room to absorb a shock."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "L",
+                    "pages": "5–6"
+                  }
+                ]
+              },
               {
                 "type": "caption"
               }
@@ -4988,6 +5189,27 @@
             },
             "overlays": [
               {
+                "type": "cards",
+                "diagram": {
+                  "kind": "landscape",
+                  "phase": "stress"
+                },
+                "title": "Stability landscape",
+                "items": [
+                  {
+                    "title": "Slow stress",
+                    "sub": "The basin becomes shallower. Smaller disturbances can push the system out."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "L",
+                    "pages": "7"
+                  }
+                ]
+              },
+              {
                 "type": "caption"
               }
             ]
@@ -5020,6 +5242,27 @@
             },
             "overlays": [
               {
+                "type": "cards",
+                "diagram": {
+                  "kind": "landscape",
+                  "phase": "trigger"
+                },
+                "title": "Stability landscape",
+                "items": [
+                  {
+                    "title": "Fast trigger",
+                    "sub": "A shock carries the system over the threshold."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "L",
+                    "pages": "7"
+                  }
+                ]
+              },
+              {
                 "type": "caption"
               }
             ]
@@ -5051,6 +5294,27 @@
               "clusters": "dim"
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "landscape",
+                  "phase": "crisis"
+                },
+                "title": "Stability landscape",
+                "items": [
+                  {
+                    "title": "Crisis",
+                    "sub": "The system leaves its previous equilibrium. The change is sudden and harmful."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "L",
+                    "pages": "7"
+                  }
+                ]
+              },
               {
                 "type": "caption"
               }
@@ -5926,6 +6190,34 @@
             },
             "overlays": [
               {
+                "type": "cards",
+                "diagram": {
+                  "kind": "transmission"
+                },
+                "title": "Transmission depends on conditions",
+                "items": [
+                  {
+                    "title": "Buffered",
+                    "sub": "Reserves and social protection can absorb a price shock."
+                  },
+                  {
+                    "title": "Escalating",
+                    "sub": "Tight coupling and high exposure let a shock spread."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "B",
+                    "pages": "2–5"
+                  },
+                  {
+                    "source": "S",
+                    "pages": "7"
+                  }
+                ]
+              },
+              {
                 "type": "caption"
               }
             ]
@@ -6031,6 +6323,20 @@
             },
             "overlays": [
               {
+                "type": "cards",
+                "diagram": {
+                  "kind": "counter"
+                },
+                "title": "Feedback loops",
+                "items": [
+                  {
+                    "title": "1",
+                    "sub": "Closed paths through the highlighted links"
+                  }
+                ],
+                "place": "bottom-left"
+              },
+              {
                 "type": "caption"
               }
             ]
@@ -6080,6 +6386,20 @@
               "clusters": "dim"
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "counter"
+                },
+                "title": "Feedback loops",
+                "items": [
+                  {
+                    "title": "2",
+                    "sub": "Closed paths through the highlighted links"
+                  }
+                ],
+                "place": "bottom-left"
+              },
               {
                 "type": "caption"
               }
@@ -6134,6 +6454,20 @@
               "clusters": "dim"
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "counter"
+                },
+                "title": "Feedback loops",
+                "items": [
+                  {
+                    "title": "3",
+                    "sub": "Closed paths through the highlighted links"
+                  }
+                ],
+                "place": "bottom-left"
+              },
               {
                 "type": "caption"
               }
@@ -6203,6 +6537,20 @@
               "clusters": "dim"
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "counter"
+                },
+                "title": "Feedback loops",
+                "items": [
+                  {
+                    "title": "6",
+                    "sub": "Closed paths through the highlighted links"
+                  }
+                ],
+                "place": "bottom-left"
+              },
               {
                 "type": "caption"
               }
@@ -6288,6 +6636,20 @@
             },
             "overlays": [
               {
+                "type": "cards",
+                "diagram": {
+                  "kind": "counter"
+                },
+                "title": "Feedback loops",
+                "items": [
+                  {
+                    "title": "14",
+                    "sub": "Closed paths through the highlighted links"
+                  }
+                ],
+                "place": "bottom-left"
+              },
+              {
                 "type": "caption"
               }
             ]
@@ -6328,6 +6690,20 @@
               "clusters": "show"
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "counter"
+                },
+                "title": "Feedback loops",
+                "items": [
+                  {
+                    "title": "342",
+                    "sub": "Whole map · up to six links per loop"
+                  }
+                ],
+                "place": "bottom-left"
+              },
               {
                 "type": "caption"
               }
@@ -6556,7 +6932,7 @@
             "cue": "Pull back: the map shrinks into a ring of 14 traps.",
             "map": {
               "camera": {
-                "frame": "inset"
+                "frame": "right"
               },
               "variables": {
                 "base": "dim"
@@ -6569,6 +6945,43 @@
               "minimap": false
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "radial",
+                  "nodes": [
+                    "Simplification",
+                    "Growth for growth",
+                    "Overshoot",
+                    "Division",
+                    "Contagion",
+                    "Infrastructure lock-in",
+                    "Chemical pollution",
+                    "Existential technology",
+                    "Technology autonomy",
+                    "Disinformation",
+                    "Short-termism",
+                    "Overconsumption",
+                    "Biosphere disconnect",
+                    "Local social capital loss"
+                  ],
+                  "edges": []
+                },
+                "title": "Anthropocene traps",
+                "items": [
+                  {
+                    "title": "14 Anthropocene traps",
+                    "sub": "Practices that once helped societies adapt can become difficult to escape."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "J",
+                    "pages": "1, 4"
+                  }
+                ]
+              },
               {
                 "type": "caption"
               }
@@ -6582,7 +6995,7 @@
             "map": {
               "opacity": 0.5,
               "camera": {
-                "frame": "inset"
+                "frame": "right"
               },
               "variables": {
                 "base": "dim"
@@ -6595,6 +7008,479 @@
               "minimap": false
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "radial",
+                  "nodes": [
+                    "Simplification",
+                    "Growth for growth",
+                    "Overshoot",
+                    "Division",
+                    "Contagion",
+                    "Infrastructure lock-in",
+                    "Chemical pollution",
+                    "Existential technology",
+                    "Technology autonomy",
+                    "Disinformation",
+                    "Short-termism",
+                    "Overconsumption",
+                    "Biosphere disconnect",
+                    "Local social capital loss"
+                  ],
+                  "edges": [
+                    [
+                      0,
+                      2,
+                      "+"
+                    ],
+                    [
+                      0,
+                      5,
+                      "+"
+                    ],
+                    [
+                      0,
+                      12,
+                      "+"
+                    ],
+                    [
+                      1,
+                      2,
+                      "+"
+                    ],
+                    [
+                      1,
+                      3,
+                      "+"
+                    ],
+                    [
+                      1,
+                      7,
+                      "+"
+                    ],
+                    [
+                      1,
+                      11,
+                      "+"
+                    ],
+                    [
+                      1,
+                      13,
+                      "+"
+                    ],
+                    [
+                      2,
+                      0,
+                      "+"
+                    ],
+                    [
+                      2,
+                      1,
+                      "+"
+                    ],
+                    [
+                      2,
+                      4,
+                      "+"
+                    ],
+                    [
+                      2,
+                      5,
+                      "+"
+                    ],
+                    [
+                      2,
+                      9,
+                      "+"
+                    ],
+                    [
+                      2,
+                      12,
+                      "-"
+                    ],
+                    [
+                      3,
+                      0,
+                      "+"
+                    ],
+                    [
+                      3,
+                      1,
+                      "+"
+                    ],
+                    [
+                      3,
+                      2,
+                      "+"
+                    ],
+                    [
+                      3,
+                      4,
+                      "+"
+                    ],
+                    [
+                      3,
+                      5,
+                      "+"
+                    ],
+                    [
+                      3,
+                      6,
+                      "+"
+                    ],
+                    [
+                      3,
+                      7,
+                      "+"
+                    ],
+                    [
+                      3,
+                      9,
+                      "+"
+                    ],
+                    [
+                      3,
+                      13,
+                      "-"
+                    ],
+                    [
+                      4,
+                      1,
+                      "+"
+                    ],
+                    [
+                      4,
+                      3,
+                      "+"
+                    ],
+                    [
+                      4,
+                      9,
+                      "+"
+                    ],
+                    [
+                      4,
+                      11,
+                      "-"
+                    ],
+                    [
+                      4,
+                      12,
+                      "-"
+                    ],
+                    [
+                      4,
+                      13,
+                      "+"
+                    ],
+                    [
+                      5,
+                      0,
+                      "+"
+                    ],
+                    [
+                      5,
+                      2,
+                      "+"
+                    ],
+                    [
+                      5,
+                      3,
+                      "+"
+                    ],
+                    [
+                      5,
+                      4,
+                      "+"
+                    ],
+                    [
+                      5,
+                      6,
+                      "+"
+                    ],
+                    [
+                      5,
+                      12,
+                      "+"
+                    ],
+                    [
+                      5,
+                      13,
+                      "+"
+                    ],
+                    [
+                      6,
+                      0,
+                      "+"
+                    ],
+                    [
+                      6,
+                      1,
+                      "+"
+                    ],
+                    [
+                      6,
+                      2,
+                      "+"
+                    ],
+                    [
+                      6,
+                      4,
+                      "+"
+                    ],
+                    [
+                      6,
+                      12,
+                      "+"
+                    ],
+                    [
+                      7,
+                      3,
+                      "-"
+                    ],
+                    [
+                      7,
+                      10,
+                      "-"
+                    ],
+                    [
+                      8,
+                      1,
+                      "+"
+                    ],
+                    [
+                      8,
+                      2,
+                      "+"
+                    ],
+                    [
+                      8,
+                      3,
+                      "+"
+                    ],
+                    [
+                      8,
+                      7,
+                      "+"
+                    ],
+                    [
+                      8,
+                      9,
+                      "+"
+                    ],
+                    [
+                      8,
+                      10,
+                      "+"
+                    ],
+                    [
+                      8,
+                      12,
+                      "+"
+                    ],
+                    [
+                      8,
+                      13,
+                      "+"
+                    ],
+                    [
+                      9,
+                      1,
+                      "+"
+                    ],
+                    [
+                      9,
+                      2,
+                      "+"
+                    ],
+                    [
+                      9,
+                      3,
+                      "+"
+                    ],
+                    [
+                      9,
+                      4,
+                      "+"
+                    ],
+                    [
+                      9,
+                      13,
+                      "+"
+                    ],
+                    [
+                      10,
+                      4,
+                      "+"
+                    ],
+                    [
+                      10,
+                      0,
+                      "+"
+                    ],
+                    [
+                      10,
+                      1,
+                      "+"
+                    ],
+                    [
+                      10,
+                      2,
+                      "+"
+                    ],
+                    [
+                      10,
+                      3,
+                      "+"
+                    ],
+                    [
+                      10,
+                      5,
+                      "+"
+                    ],
+                    [
+                      10,
+                      6,
+                      "+"
+                    ],
+                    [
+                      10,
+                      7,
+                      "+"
+                    ],
+                    [
+                      10,
+                      8,
+                      "+"
+                    ],
+                    [
+                      10,
+                      9,
+                      "+"
+                    ],
+                    [
+                      10,
+                      11,
+                      "+"
+                    ],
+                    [
+                      10,
+                      13,
+                      "+"
+                    ],
+                    [
+                      11,
+                      0,
+                      "+"
+                    ],
+                    [
+                      11,
+                      1,
+                      "+"
+                    ],
+                    [
+                      11,
+                      2,
+                      "+"
+                    ],
+                    [
+                      11,
+                      3,
+                      "+"
+                    ],
+                    [
+                      11,
+                      4,
+                      "+"
+                    ],
+                    [
+                      11,
+                      5,
+                      "+"
+                    ],
+                    [
+                      11,
+                      6,
+                      "+"
+                    ],
+                    [
+                      11,
+                      12,
+                      "+"
+                    ],
+                    [
+                      12,
+                      0,
+                      "+"
+                    ],
+                    [
+                      12,
+                      1,
+                      "+"
+                    ],
+                    [
+                      12,
+                      2,
+                      "+"
+                    ],
+                    [
+                      12,
+                      4,
+                      "+"
+                    ],
+                    [
+                      12,
+                      6,
+                      "+"
+                    ],
+                    [
+                      12,
+                      10,
+                      "+"
+                    ],
+                    [
+                      12,
+                      11,
+                      "+"
+                    ],
+                    [
+                      13,
+                      2,
+                      "+"
+                    ],
+                    [
+                      13,
+                      3,
+                      "+"
+                    ],
+                    [
+                      13,
+                      9,
+                      "+"
+                    ],
+                    [
+                      13,
+                      11,
+                      "+"
+                    ]
+                  ]
+                },
+                "title": "Anthropocene traps",
+                "items": [
+                  {
+                    "title": "87 assessed interactions",
+                    "sub": "81 amplify (+) and 6 dampen (−). These are expert judgements."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "JS",
+                    "pages": "23–29"
+                  }
+                ]
+              },
               {
                 "type": "caption"
               }
@@ -6608,7 +7494,7 @@
             "map": {
               "opacity": 0.35,
               "camera": {
-                "frame": "inset"
+                "frame": "right"
               },
               "variables": {
                 "base": "dim"
@@ -6621,6 +7507,158 @@
               "minimap": false
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "radial",
+                  "nodes": [
+                    "Simplification",
+                    "Growth for growth",
+                    "Overshoot",
+                    "Division",
+                    "Contagion",
+                    "Infrastructure lock-in",
+                    "Chemical pollution",
+                    "Existential technology",
+                    "Technology autonomy",
+                    "Disinformation",
+                    "Short-termism",
+                    "Overconsumption",
+                    "Biosphere disconnect",
+                    "Local social capital loss"
+                  ],
+                  "edges": [
+                    [
+                      0,
+                      2,
+                      "+"
+                    ],
+                    [
+                      1,
+                      2,
+                      "+"
+                    ],
+                    [
+                      3,
+                      2,
+                      "+"
+                    ],
+                    [
+                      5,
+                      2,
+                      "+"
+                    ],
+                    [
+                      6,
+                      2,
+                      "+"
+                    ],
+                    [
+                      8,
+                      2,
+                      "+"
+                    ],
+                    [
+                      9,
+                      2,
+                      "+"
+                    ],
+                    [
+                      10,
+                      4,
+                      "+"
+                    ],
+                    [
+                      10,
+                      0,
+                      "+"
+                    ],
+                    [
+                      10,
+                      1,
+                      "+"
+                    ],
+                    [
+                      10,
+                      2,
+                      "+"
+                    ],
+                    [
+                      10,
+                      3,
+                      "+"
+                    ],
+                    [
+                      10,
+                      5,
+                      "+"
+                    ],
+                    [
+                      10,
+                      6,
+                      "+"
+                    ],
+                    [
+                      10,
+                      7,
+                      "+"
+                    ],
+                    [
+                      10,
+                      8,
+                      "+"
+                    ],
+                    [
+                      10,
+                      9,
+                      "+"
+                    ],
+                    [
+                      10,
+                      11,
+                      "+"
+                    ],
+                    [
+                      10,
+                      13,
+                      "+"
+                    ],
+                    [
+                      11,
+                      2,
+                      "+"
+                    ],
+                    [
+                      12,
+                      2,
+                      "+"
+                    ],
+                    [
+                      13,
+                      2,
+                      "+"
+                    ]
+                  ],
+                  "highlight": [
+                    10,
+                    2
+                  ]
+                },
+                "title": "Anthropocene traps",
+                "items": [
+                  {
+                    "title": "Influence and exposure",
+                    "sub": "Short-termism amplifies 12 traps. Eleven amplify overshoot."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "JS",
+                    "pages": "23–29"
+                  }
+                ]
+              },
               {
                 "type": "caption"
               }
@@ -6634,7 +7672,7 @@
             "map": {
               "opacity": 0.5,
               "camera": {
-                "frame": "inset"
+                "frame": "right"
               },
               "variables": {
                 "base": "dim"
@@ -6648,6 +7686,43 @@
             },
             "overlays": [
               {
+                "type": "cards",
+                "diagram": {
+                  "kind": "radial",
+                  "nodes": [
+                    "Simplification",
+                    "Growth for growth",
+                    "Overshoot",
+                    "Division",
+                    "Contagion",
+                    "Infrastructure lock-in",
+                    "Chemical pollution",
+                    "Existential technology",
+                    "Technology autonomy",
+                    "Disinformation",
+                    "Short-termism",
+                    "Overconsumption",
+                    "Biosphere disconnect",
+                    "Local social capital loss"
+                  ],
+                  "edges": []
+                },
+                "title": "Anthropocene traps",
+                "items": [
+                  {
+                    "title": "Initiation → scaling → masking → trapping",
+                    "sub": "12 of 14 traps may already be in an advanced phase."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "J",
+                    "pages": "1, 4"
+                  }
+                ]
+              },
+              {
                 "type": "caption"
               }
             ]
@@ -6659,7 +7734,7 @@
             "cue": "Where the traps show up on the map (an interpretive reading, not from the source): 12 of 14. No counterpart for existential technology (nuclear weapons) or biosphere disconnect (biosphere illiteracy).",
             "map": {
               "camera": {
-                "frame": "inset"
+                "frame": "right"
               },
               "variables": {
                 "base": "dim",
@@ -6693,6 +7768,47 @@
             },
             "overlays": [
               {
+                "type": "cards",
+                "diagram": {
+                  "kind": "radial",
+                  "nodes": [
+                    "Simplification",
+                    "Growth for growth",
+                    "Overshoot",
+                    "Division",
+                    "Contagion",
+                    "Infrastructure lock-in",
+                    "Chemical pollution",
+                    "Existential technology",
+                    "Technology autonomy",
+                    "Disinformation",
+                    "Short-termism",
+                    "Overconsumption",
+                    "Biosphere disconnect",
+                    "Local social capital loss"
+                  ],
+                  "edges": [],
+                  "highlight": [
+                    7,
+                    12
+                  ]
+                },
+                "title": "Anthropocene traps",
+                "items": [
+                  {
+                    "title": "Mapping the traps",
+                    "sub": "Our interpretation finds counterparts for 12 traps. The highlighted two have no match."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "J",
+                    "pages": "1, 4"
+                  }
+                ]
+              },
+              {
                 "type": "caption"
               }
             ]
@@ -6704,7 +7820,7 @@
             "cue": "The root traps (Søgaard Jørgensen et al. p. 8): the bridge back into the system.",
             "map": {
               "camera": {
-                "frame": "inset"
+                "frame": "right"
               },
               "variables": {
                 "base": "dim",
@@ -6725,6 +7841,49 @@
               "minimap": false
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "radial",
+                  "nodes": [
+                    "Simplification",
+                    "Growth for growth",
+                    "Overshoot",
+                    "Division",
+                    "Contagion",
+                    "Infrastructure lock-in",
+                    "Chemical pollution",
+                    "Existential technology",
+                    "Technology autonomy",
+                    "Disinformation",
+                    "Short-termism",
+                    "Overconsumption",
+                    "Biosphere disconnect",
+                    "Local social capital loss"
+                  ],
+                  "edges": [],
+                  "highlight": [
+                    3,
+                    10,
+                    11,
+                    8
+                  ]
+                },
+                "title": "Anthropocene traps",
+                "items": [
+                  {
+                    "title": "Four root traps",
+                    "sub": "Division, short-termism, overconsumption and technological autonomy."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "J",
+                    "pages": "8"
+                  }
+                ]
+              },
               {
                 "type": "caption"
               }
@@ -8377,6 +9536,29 @@
               "clusters": "dim"
             },
             "overlays": [
+              {
+                "type": "cards",
+                "diagram": {
+                  "kind": "landscape",
+                  "phase": "recovery"
+                },
+                "title": "Stability landscape",
+                "items": [
+                  {
+                    "title": "A new basin",
+                    "sub": "A crisis can also open a path to a more resilient state."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "D"
+                  },
+                  {
+                    "source": "B"
+                  }
+                ]
+              },
               {
                 "type": "caption"
               }

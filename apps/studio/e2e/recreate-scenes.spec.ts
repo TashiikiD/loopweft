@@ -212,6 +212,32 @@ async function recreateOverlays(page: Page, project: Project, overlays: Overlay[
           overlay.style.charAt(0).toUpperCase() + overlay.style.slice(1),
         );
       if (overlay.place) await choose(page, card.getByLabel('Place'), overlay.place);
+    } else if (overlay.type === 'cards') {
+      await page.getByRole('menuitem', { name: 'Cards' }).click();
+      await box.getByLabel("First card's title").fill(overlay.items[0]?.title ?? '');
+      await box.getByRole('button', { name: 'Add', exact: true }).last().click();
+      const card = box.locator('.lw-overlay-card').last();
+      if (overlay.diagram)
+        await choose(
+          page,
+          card.getByLabel('Card layout'),
+          overlay.diagram.kind === 'counter' ? 'Animated counter' : 'Transmission paths',
+        );
+      if (overlay.title) await commit(card.getByLabel('Heading', { exact: true }), overlay.title);
+      for (const [i, item] of overlay.items.entries()) {
+        if (i) {
+          await card.getByLabel("New card's title").fill(item.title);
+          await card.getByRole('button', { name: 'Add card', exact: true }).click();
+        }
+        if (item.sub) await commit(card.getByLabel(`Card ${i + 1} line below`), item.sub);
+      }
+      if (overlay.place) await choose(page, card.getByLabel('Place'), overlay.place);
+      for (const citation of overlay.citations ?? []) {
+        const source = project.sources.find((x) => x.id === citation.source);
+        await choose(page, card.getByLabel('Source to cite'), `${source?.label} [${citation.source}]`);
+        if (citation.pages) await card.getByLabel('Pages to cite').fill(citation.pages);
+        await card.getByRole('button', { name: 'Cite', exact: true }).click();
+      }
     } else if (overlay.type === 'image') {
       // The example's image, uploaded as a file named after it, so the Studio gives it the same id.
       await page.getByRole('menuitem', { name: 'Image' }).click();

@@ -32,6 +32,7 @@ import {
 } from '../schema.ts';
 import { slugify } from '../text/ids.ts';
 import { validateProject } from '../validate.ts';
+import { restoreStoryVisuals } from './story-visuals.ts';
 
 // ----- The deck's shapes (the parts the converter reads) -----
 
@@ -197,6 +198,8 @@ export interface PolycrisisDeck {
 // ----- The clean-up, as data -----
 
 export interface Cleanup {
+  /** Adapt the public talk's six custom visuals to reusable diagrams. */
+  exampleDiagrams?: boolean;
   /** Builds left out entirely, by key. */
   dropBuilds: Record<string, string>;
   /** New step ids, by build key (when dropping a build leaves a gap). */
@@ -229,6 +232,7 @@ export interface Cleanup {
 
 /** The clean-up of the real deck. Every entry must still match it, or the conversion stops. */
 export const POLYCRISIS_CLEANUP: Cleanup = {
+  exampleDiagrams: true,
   dropBuilds: { 'S00.1': 'the fake title page' },
   renumber: { 'S00.2': '1' },
   rewrite: {
@@ -924,6 +928,8 @@ export function convertPolycrisis(deck: PolycrisisDeck, cleanup: Cleanup = POLYC
     assets: dropped.assets,
   });
 
+  // Rebuild the example's custom visuals with portable card diagrams.
+  if (cleanup.exampleDiagrams) restoreStoryVisuals(project);
   // The deck's loop types must agree with the signs.
   for (const l of map.loop_definitions) {
     const loop = project.loops.find((x) => x.id === l.id) as Loop;
@@ -957,8 +963,10 @@ export function convertPolycrisis(deck: PolycrisisDeck, cleanup: Cleanup = POLYC
     ...Object.entries(cleanup.rewordNotes).map(
       ([scene, { lines, why }]) => `Reworded ${lines.length} speaker-note line(s) of ${scene} ${why}.`,
     ),
-    ...[...dropped.visuals].map(
-      ([kind, keys]) => `Left out the one-off visual "${kind}" (it stays in the deck) on ${keys.join(', ')}.`,
+    ...[...dropped.visuals].map(([kind, keys]) =>
+      cleanup.exampleDiagrams && kind !== 'decoy'
+        ? `Replaced the deck-specific "${kind}" with native diagrams in the public example (original steps: ${keys.join(', ')}).`
+        : `Left out the one-off visual "${kind}" (it stays in the deck) on ${keys.join(', ')}.`,
     ),
     ...[...dropped.images].map(
       ([asset, keys]) =>

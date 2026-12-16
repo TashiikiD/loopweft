@@ -59,6 +59,18 @@ never its name; a cut-off or incomplete file is refused) and needs a description
 cannot see it. Removing an image that steps
 still show needs *cascade*, which removes those overlays too.
 
+### Add a diagram
+
+In **Story → Overlays**, add **Cards** and enter the first title. Choose **Card layout**.
+A timeline uses each card's title as a date. For a counter, put the number in the title and
+describe what it counts below. A stability landscape uses the phase you choose. Copy it forward
+and change the phase on the next step to show a threshold crossing.
+
+For a radial diagram, enter one node name per line. The editor numbers them from 1. Enter one
+link per line, such as `1 2 +` for amplification or `3 1 -` for damping. To highlight the first and
+third nodes, enter `1 3`. Select **Apply ring**. The [project file](format.md#card-diagrams)
+stores these indices from zero.
+
 ## Notes and script
 
 Speaker notes are Markdown, for the presenter only. The script is the full text, with `[>]` key marks: the
@@ -72,6 +84,7 @@ fixed ([the full list](format.md#14-checking-a-project)). The story checks:
 
 | Check | Flags |
 |---|---|
+| Repeated audience view | Two consecutive steps with the same map and overlays. Add a visible change or keep the step if the pause is intentional. |
 | Trends against the signs | A ▲/▼ that the signs of the lit links contradict (± is left open) |
 | Hidden things in use | A pulse on a link that is not visible; a camera, reveal or ambient start on a hidden variable; a loop badge whose links are hidden; a trend on a barely visible variable |
 | Pulse order | A pulse that leaves a variable before any earlier pulse reaches it |

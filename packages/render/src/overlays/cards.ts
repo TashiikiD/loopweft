@@ -5,6 +5,7 @@ import { land, type Motion, type Props, type Timeline } from '@loopweft/motion';
 import { glyph, h, svg, typeset } from '../dom.ts';
 import { cardIcon } from '../icons.ts';
 import { Step, type Transition } from '../step.ts';
+import { addDiagram } from './diagrams.ts';
 
 export type CardsState = Extract<Overlay, { type: 'cards' }>;
 
@@ -83,11 +84,11 @@ export class CardsView {
     const key = JSON.stringify(state.active ?? null);
     const entering = !this.#el;
     if (!entering && key === this.#activeKey) return;
-    if (entering) this.#build(state, set);
+    if (entering) this.#build(state, set, step);
     const active = new Set(state.active ?? this.#cards.map((_, i) => i));
     const settle = entering ? 0.45 + this.#cards.length * 0.12 + 0.85 : 0;
     // A column slides in from the side and its active cards stand forward; a compact grid rises in place.
-    const compact = isCompact(state.place);
+    const compact = isCompact(state.place) || state.diagram !== undefined;
     const enter: Props = compact ? { y: 10 } : { x: -24 };
     const rest: Props = compact ? { y: 0 } : { x: 0 };
     const forward = (on: boolean): Props => (compact ? {} : { x: on ? 8 : 0 });
@@ -119,7 +120,7 @@ export class CardsView {
     this.#running = step.start();
   }
 
-  #build(state: CardsState, set: string): void {
+  #build(state: CardsState, set: string, step: Step): void {
     this.#cards = state.items.map((c, i) =>
       h(
         'div',
@@ -137,13 +138,14 @@ export class CardsView {
     const el = h(
       'div',
       {
-        class: `cards place-${state.place ?? 'left'}${isCompact(state.place) ? ' compact' : ''}`,
+        class: `cards place-${state.place ?? 'left'}${isCompact(state.place) && !state.diagram ? ' compact' : ''}`,
         'data-reserve': true,
       },
       state.title ? h('div', { class: 'cd-head' }, typeset(state.title)) : null,
       ...this.#cards,
       source ? h('div', { class: 'cd-source' }, source) : null,
     );
+    addDiagram(el, state, step);
     this.#host.appendChild(el);
     this.#el = el;
     this.#set = set;

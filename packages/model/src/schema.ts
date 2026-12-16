@@ -546,6 +546,37 @@ export const CardIconSchema = z.enum(CARD_ICONS).meta({
 });
 export type CardIcon = z.infer<typeof CardIconSchema>;
 
+/** Card text and citations stay editable across supporting visuals. */
+export const CardDiagramSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.enum(['timeline', 'transmission', 'counter', 'sidebar']) }),
+  z.strictObject({
+    kind: z.literal('landscape'),
+    phase: z.enum(['stress', 'trigger', 'crisis', 'recovery']),
+  }),
+  z
+    .strictObject({
+      kind: z.literal('radial'),
+      nodes: z.array(Text).min(2).max(24),
+      edges: z.array(z.tuple([z.int().nonnegative(), z.int().nonnegative(), z.enum(['+', '-'])])),
+      highlight: z.array(z.int().nonnegative()).optional(),
+    })
+    .superRefine((v, ctx) => {
+      for (const [i, [a, b]] of v.edges.entries()) {
+        if (a === b || a >= v.nodes.length || b >= v.nodes.length)
+          ctx.addIssue({
+            code: 'custom',
+            message: 'An edge must join two different nodes in the ring.',
+            path: ['edges', i],
+          });
+      }
+      v.highlight?.forEach((n, i) => {
+        if (n >= v.nodes.length)
+          ctx.addIssue({ code: 'custom', message: 'Highlight a node in the ring.', path: ['highlight', i] });
+      });
+    }),
+]);
+export type CardDiagram = z.infer<typeof CardDiagramSchema>;
+
 export const OverlaySchema = z
   .discriminatedUnion('type', [
     z
@@ -572,6 +603,7 @@ export const OverlaySchema = z
     z
       .strictObject({
         type: z.literal('cards'),
+        diagram: CardDiagramSchema.optional(),
         title: Text.optional(),
         items: z
           .array(

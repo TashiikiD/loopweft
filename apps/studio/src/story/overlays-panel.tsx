@@ -46,6 +46,7 @@ import { CommitText } from '../map/inputs.tsx';
 import { STRENGTHS, type Strength, sourceChoices } from '../sources/citations.tsx';
 import type { StudioStore } from '../state/store.ts';
 import { currentOf } from './current.ts';
+import { DiagramFields } from './diagram-fields.tsx';
 
 type Kind = Overlay['type'];
 type Edit = ReturnType<typeof useEdit>;
@@ -337,6 +338,7 @@ function Fields({
     case 'cards':
       return (
         <Stack gap="xs">
+          <DiagramFields key={stepKey} diagram={overlay.diagram} set={(diagram) => set({ diagram })} />
           <CommitText label="Heading" value={overlay.title ?? ''} onCommit={(next) => set({ title: next })} />
           {overlay.items.map((item, k) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: cards are positional

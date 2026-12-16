@@ -54,12 +54,26 @@ credit and a citation of the study (source RI, p. 13). The study is published un
 showing the figure with credit. It is the example's only image and about half its size (some 270 KB of
 510 KB). Confirmed at the Phase 4 review.
 
-### What stays in the talk
+### Audience diagrams
 
-The talk's other one-off visuals stay in the talk, so the steps that showed them keep their map state and
-captions but not the visual: the timeline of the word (scene 2), the "why now" panel (scene 3), the stability
-landscape (scenes 3 and 10), the conditional-transmission schematic (scene 4), the loop counter (scene 5), and
-the ring of Anthropocene traps (scene 6).
+The converter adapts six custom visuals into editable [card diagrams](../docs/format.md#card-diagrams).
+Scene 2 traces the term's history and introduces four framings. Scene 3 explains why connected systems
+can become less stable. Its landscape shows slow stress, a trigger and a crisis. Scene 10 revisits it
+with a new basin. Scene 4 compares a buffered shock with an escalating one.
+
+Scene 5 counts directed cycles through highlighted links at conversion time. On step 6a the scope
+changes to cycles of at most six links across the map (342). These are structural paths. Their existence
+does not establish that the feedback is active.
+
+Scene 6 uses the 14 traps and 87 directed interactions from [Søgaard Jørgensen et al., supplementary
+Table S4, pp. 23–29](https://doi.org/10.6084/m9.figshare.c.6858564) (CC BY 4.0). Labels are shortened.
+Solid arrows show 81 amplifying or likely amplifying effects. Dashed arrows show six dampening or
+likely dampening effects. The correspondences with the map on step 4b are an interpretation.
+
+The public adaptation lives in `packages/model/src/importers/story-visuals.ts`. Rebuilding the example
+tests the same adapter without requiring the private deck. The original artwork stays private.
+
+### What stays in the talk
 
 Also not carried over: the four named pathways and the Fig. 9 stages (the steps that use them keep their lit
 links), the trap reference layer, the authoring rules, revision notes, node scale (every node was
