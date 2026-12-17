@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -235,6 +235,33 @@ const short = (id: string) => id.slice(0, 7);
 describe('the push check', () => {
   const inPush = (dir: string, pushed: string | Buffer, destination?: string) =>
     findPrivateWordsInPush(dir, [WORD], pushed, destination).sort();
+
+  it('accepts the reviewed film but rejects a change to its bytes on disk, staged or in history', () => {
+    const repo = repository();
+    const file = 'site/fossil-lock-in.mp4';
+    const film = readFileSync(new URL(`../${file}`, import.meta.url));
+    repo.write(file, film);
+    const approved = repo.commit('Add the film');
+    expect(repo.found()).toEqual([]);
+    expect(inPush(repo.dir, pushing(approved))).toEqual([]);
+
+    repo.write(file, film.subarray(0, -1));
+    expect(() => repo.found()).toThrow(`${file} (working) differs from the reviewed film`);
+    repo.git('add', file);
+    repo.write(file, film);
+    expect(() => repo.found()).toThrow(`${file} (staged) differs from the reviewed film`);
+    repo.git('commit', '-m', 'Change the film');
+    const tip = repo.commit('Restore the reviewed film');
+    expect(() => inPush(repo.dir, pushing(tip))).toThrow(`file ${file} differs from the reviewed film`);
+  });
+
+  it('does not exempt the same bytes at another path', () => {
+    const repo = repository();
+    repo.write('other.mp4', readFileSync(new URL('../site/fossil-lock-in.mp4', import.meta.url)));
+    expect(() => repo.found()).toThrow('other.mp4 (untracked) is not UTF-8 text');
+    const tip = repo.commit('Add a copy');
+    expect(() => inPush(repo.dir, pushing(tip))).toThrow('file other.mp4 is not UTF-8 text');
+  });
 
   it('stops a commit whose message has the word, in any letter case', () => {
     const repo = repository();
