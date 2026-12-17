@@ -30,6 +30,12 @@
       margin: 1.5rem 0 0.5rem;
     }
     .tagline { font-size: 1.25rem; color: var(--muted); margin: 0 0 2rem; }
+    figure { margin: 0 0 2rem; }
+    video { display: block; width: 100%; height: auto; background: var(--panel); border-radius: 10px; }
+    figcaption { margin-top: 0.75rem; font-size: 1rem; }
+    figcaption span { color: var(--muted); white-space: nowrap; }
+    summary { cursor: pointer; color: var(--relief); padding: 0.625rem 0; }
+    details p { margin: 0; }
     .status {
       border: 1px solid var(--line);
       background: var(--panel);
@@ -67,6 +73,25 @@
 
     <h1>Loopweft</h1>
     <p class="tagline">A studio for beautiful, animated causal systems maps.</p>
+
+    <figure>
+      <video controls playsinline preload="none" width="1280" height="720"
+             poster="fossil-lock-in.jpg" aria-labelledby="film-title">
+        <source src="fossil-lock-in.mp4" type="video/mp4">
+        <a href="fossil-lock-in.mp4">Watch the film (MP4, 4.3 MB)</a>
+      </video>
+      <figcaption>
+        <strong id="film-title">Fossil lock-in</strong> <span>· 30 seconds · Silent</span><br>
+        Follow one feedback loop in the <a href="demo/">Global Polycrisis map</a>.
+      </figcaption>
+    </figure>
+    <details>
+      <summary>Read the film in words</summary>
+      <p>Why do fossil fuels persist? The map zooms from 41 variables to three. Fossil fuel dependence ties
+        up money in pipelines and plants. Those investments make it harder to switch. A dashed arrow points
+        back to the starting point: delays can prolong dependence on fossil fuels. The map pulls back to show
+        this reinforcing loop in the wider system.</p>
+    </details>
 
     <p>
       Draw a causal map, cite its evidence, and tell its story step by step: links trace in, pulses follow
