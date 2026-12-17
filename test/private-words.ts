@@ -2,6 +2,7 @@
 // reads each file as git holds it for the next commit, not only as it is on disk, and, before a push, every
 // commit the push sends.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -134,7 +135,15 @@ function types(root: string, ids: string[]): Map<string, string> {
  * The text of a file, to look for words in: UTF-8, or UTF-16 where the file starts with UTF-16's byte order
  * mark. Bytes that are not valid text in that encoding throw, naming `what`, so no word hides behind them.
  */
-function readable(content: Buffer, what: string): string {
+function readable(file: string, content: Buffer, what: string): string {
+  // Only this cut and its metadata were reviewed. A replacement needs a fresh review.
+  if (file === 'site/fossil-lock-in.mp4') {
+    const approved = '661c9e1568ae9a48499d97c5f1232497d15f706a7c7a9e8efca91f938ca9f597';
+    if (createHash('sha256').update(content).digest('hex') !== approved) {
+      throw new Error(`${what} differs from the reviewed film. Check the video and its metadata.`);
+    }
+    return '';
+  }
   const encoding =
     content[0] === 0xff && content[1] === 0xfe
       ? 'utf-16le'
@@ -231,7 +240,7 @@ export function findPrivateWords(root: string, words: readonly string[]): string
   if (wanted.length === 0) return [];
   const found: string[] = [];
   const read = (file: string, copy: 'staged' | 'working' | 'untracked', content: Buffer) => {
-    const text = fold(readable(content, `${file} (${copy})`));
+    const text = fold(readable(file, content, `${file} (${copy})`));
     for (const word of wanted) if (text.includes(word)) found.push(`${file} (${copy}): "${word}"`);
   };
   const onDisk = (file: string, copy: 'working' | 'untracked') => {
@@ -395,7 +404,7 @@ export function findPrivateWordsInPush(
     for (const { file, id, text } of changed.get(commit) ?? []) {
       read(commit, `path ${file}`, file);
       const content = contents.get(id) ?? Buffer.alloc(0);
-      if (text) read(commit, `file ${file}`, readable(content, `${commit.slice(0, 7)} file ${file}`));
+      if (text) read(commit, `file ${file}`, readable(file, content, `${commit.slice(0, 7)} file ${file}`));
     }
   }
   return found;
