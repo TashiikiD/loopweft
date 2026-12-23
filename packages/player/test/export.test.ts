@@ -28,6 +28,9 @@ describe('the player template', () => {
     expect(template).not.toMatch(/<script[^>]+src=/);
     // The example is played only by the page served on this machine, never built in.
     expect(template).not.toContain('Global Polycrisis');
+    expect(template).not.toContain('urchin barren');
+    // Nor is the cinematic map, which only that page can show.
+    expect(template).not.toContain('WebGLRenderer');
   });
 
   it('builds to the same bytes every time', async () => {

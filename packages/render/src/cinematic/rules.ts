@@ -155,7 +155,52 @@ export function spot(view: View, p: Vec3): Spot {
 }
 
 /** Strands in a lit link's thread: rich when a few links are lit, lighter when many are. */
-export const strandsFor = (lit: number): number => (lit <= 12 ? 22 : lit <= 24 ? 16 : 11);
+export const strandsFor = (lit: number): number =>
+  lit <= 12 ? 22 : lit <= 24 ? 16 : lit <= 60 ? 11 : lit <= 150 ? 6 : 3;
+
+/**
+ * The light of each lit thread, by how many are lit and how many meet at one variable: threads add their light
+ * up, so many of them would burn out to white, and their colours with it. The same for every lit thread of a
+ * step, so that one looking brighter than another never seems to mean something.
+ */
+export const exposureFor = (lit: number, meeting: number): number =>
+  Math.min(1, (36 / Math.max(1, lit)) ** 0.85, (12 / Math.max(1, meeting)) ** 0.6);
+
+/** The light of each thread that is not lit, by how many show: a dense web stays a background. */
+export const webFor = (shown: number): number => Math.min(1, (140 / Math.max(1, shown)) ** 0.8);
+
+export interface NameBox {
+  id: string;
+  /** Part of what the step is about. */
+  lit: boolean;
+  /** The higher is kept first: how strongly it shows, how large it is, how much it is linked. */
+  weight: number;
+  box: { x: number; y: number; w: number; h: number };
+}
+
+/**
+ * The names that stand back on a crowded map: those of the background that would land on another name, or be
+ * cut off by the edge of the stage. A name the step is about always shows, wherever it lands. The variables themselves are still drawn.
+ */
+export function namesStandingBack(names: readonly NameBox[]): Set<string> {
+  const back = new Set<string>();
+  const kept: NameBox['box'][] = [];
+  const order = [...names].sort(
+    (a, b) =>
+      Number(b.lit) - Number(a.lit) || b.weight - a.weight || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  );
+  for (const { id, lit, box } of order) {
+    const lands = kept.some(
+      (k) =>
+        Math.min(box.x + box.w, k.x + k.w) - Math.max(box.x, k.x) > 3 &&
+        Math.min(box.y + box.h, k.y + k.h) - Math.max(box.y, k.y) > 3,
+    );
+    const cut = box.x < 0 || box.y < 0 || box.x + box.w > STAGE.w || box.y + box.h > STAGE.h;
+    if ((lands || cut) && !lit) back.add(id);
+    else kept.push(box);
+  }
+  return back;
+}
 
 /** How much a move draws back on its way, by how far it pans (in screens): short moves do not. */
 export const liftFor = (from: Pose, to: Pose): number => {

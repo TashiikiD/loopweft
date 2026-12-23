@@ -4,8 +4,9 @@
 // (the slides alone, with rehearsal notes on N), ?view=audience&capture (stills, at the step the address
 // names). A copy made without the notes (for the audience) has no console and no rehearsal notes, whatever
 // the address asks for. The project is embedded in the page (the one-file export); served on this machine,
-// the page has none and plays the polycrisis example, and there only, ?3d shows the slides' map in three
-// dimensions (a live test: @loopweft/render/cinematic, left out of every built page).
+// the page has none and plays the polycrisis example, or another one with ?map=<its file's name>; and there
+// only, ?3d shows the slides' map in three dimensions (a live test: @loopweft/render/cinematic, left out of
+// every built page).
 import '@fontsource-variable/inter/opsz.css';
 import '@fontsource-variable/fraunces/opsz.css';
 import '@fontsource-variable/fraunces/opsz-italic.css';
@@ -31,6 +32,19 @@ const params = new URLSearchParams(location.search);
 
 /** "&3d" where the address asks for the cinematic map: kept by every view opened from this one. */
 const cinematic = __PLAYER_SERVED__ && params.has('3d') ? '&3d' : '';
+/** "&map=…" where the address names one of the examples: kept in the same way. */
+const named = __PLAYER_SERVED__ ? params.get('map') : null;
+const kept = `${named ? `&map=${encodeURIComponent(named)}` : ''}${cinematic}`;
+
+/** An example of this repository by its file's name, or null when there is none by that name. */
+async function exampleText(name: string): Promise<string | null> {
+  if (!__PLAYER_SERVED__) return null;
+  const files = import.meta.glob<string>('../../../examples/*.loopweft', {
+    query: '?raw',
+    import: 'default',
+  });
+  return (await files[`../../../examples/${name}.loopweft`]?.()) ?? null;
+}
 
 /** The cinematic map, or none: the flat map, where it was not asked for or this browser cannot draw it. */
 async function mapFactory(): Promise<{ map?: StoryMapFactory }> {
@@ -57,12 +71,10 @@ function problem(title: string, details: string): void {
 
 async function start(): Promise<void> {
   const own = embeddedProject(document);
-  const text =
-    own?.text ??
-    (__PLAYER_SERVED__ ? (await import('../../../examples/polycrisis.loopweft?raw')).default : null);
+  const text = own?.text ?? (await exampleText(named ?? 'polycrisis'));
   const notes = own ? own.notes : true;
   if (!text) {
-    problem('This page holds no project to present.', '');
+    problem(named ? `There is no example named “${named}”.` : 'This page holds no project to present.', '');
     return;
   }
   const result = readProject(text);
@@ -88,7 +100,7 @@ async function start(): Promise<void> {
       project,
       show,
       // The same page, as the audience window: relative, so it works from a file opened from disk.
-      audience: { url: `?view=audience${cinematic}`, name: `loopweft-audience-${show}` },
+      audience: { url: `?view=audience${kept}`, name: `loopweft-audience-${show}` },
     });
     return;
   }
@@ -106,11 +118,11 @@ async function start(): Promise<void> {
   }
   // An address naming a step (a link to the old viewer, demo/#S04.2a) opens the slides at that step.
   if (location.hash && parseKey(deckOf(project), location.hash)) {
-    location.replace(`?view=audience${cinematic}${location.hash}`);
+    location.replace(`?view=audience${kept}${location.hash}`);
     return;
   }
   document.body.classList.add('lp-start-body');
-  startPage({ host, project, show, notes, query: cinematic });
+  startPage({ host, project, show, notes, query: kept });
 }
 
 start().catch((err: unknown) => {

@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { type Project, readProject, type Step } from '@loopweft/model';
 
 // A path, not a URL: under jsdom the global URL is jsdom's, which Node's file functions refuse.
-const EXAMPLE = join(dirname(fileURLToPath(import.meta.url)), '../../../examples/polycrisis.loopweft');
+const EXAMPLES = join(dirname(fileURLToPath(import.meta.url)), '../../../examples');
 
-/** The polycrisis example, parsed. */
-export function example(): Project {
-  const result = readProject(readFileSync(EXAMPLE, 'utf8'));
+/** An example, parsed: the polycrisis one unless another is named. */
+export function example(name = 'polycrisis'): Project {
+  const result = readProject(readFileSync(join(EXAMPLES, `${name}.loopweft`), 'utf8'));
   if (!result.ok) throw new Error(JSON.stringify(result.issues, null, 2));
   return result.project;
 }

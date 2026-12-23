@@ -40,7 +40,9 @@ import type { StoryMap } from '../story-map.ts';
 import { themeTokens } from '../theme.ts';
 import {
   depthOf,
+  exposureFor,
   liftFor,
+  namesStandingBack,
   type Pose,
   poseFor,
   type Spot,
@@ -50,6 +52,7 @@ import {
   type Vec3,
   type View,
   viewOf,
+  webFor,
   world,
 } from './rules.ts';
 import {
@@ -191,11 +194,13 @@ export class CinematicMap implements StoryMap {
   readonly #nodes = new Map<string, NodeState>();
   readonly #links = new Map<string, LinkState>();
   readonly #linkIndex = new Map<string, number>();
+  /** How many links each variable has. */
+  readonly #degrees = new Map<string, number>();
   readonly #linkData: Float32Array;
   readonly #clusters: Array<{ at: { x: number; y: number }; r: number; colour: Vec3 }>;
   readonly #clusterState = { light: 0 };
   /** The whole map's light: a step's opacity, 0 for a step without a map. */
-  readonly #stage = { light: 0, strands: MAX_STRANDS };
+  readonly #stage = { light: 0, strands: MAX_STRANDS, exposure: 1, web: 1 };
   /** Where text lies over the map: the picture is darker there (see #veil). */
   readonly #veils: Veil[] = Array.from({ length: VEILS }, () => ({ x: 0, y: 0, w: 0, h: 0, a: 0 }));
   #pulses = new Set<PulseState>();
@@ -221,6 +226,8 @@ export class CinematicMap implements StoryMap {
   #state: MapState | undefined = undefined;
   #categoryWords = false;
   #shownLoops = new Set<string>();
+  /** Background names that would land on another, for the current step. */
+  #standingBack = new Set<string>();
   /** Where the camera is (before drift and lean), and where this step puts it. */
   #shot: Shot;
   #goal: Pose;
@@ -293,6 +300,7 @@ export class CinematicMap implements StoryMap {
     links.forEach((e, i) => {
       this.#linkIndex.set(e.id, i);
       colour(e.colour);
+      for (const end of [e.source.id, e.target.id]) this.#degrees.set(end, (this.#degrees.get(end) ?? 0) + 1);
       this.#links.set(e.id, {
         light: 0,
         width: LINK_WIDTH.hidden,
@@ -438,7 +446,7 @@ export class CinematicMap implements StoryMap {
     const hiddenGroups = this.#layoutLabels(r, fade);
     for (const [id, el] of this.#labels) {
       const at = plan?.nodeAt.get(id);
-      const target = r.labels.has(id) ? 1 : 0;
+      const target = this.#names(r, id) ? 1 : 0;
       if (tl && at !== undefined && target) {
         this.#motion.set(el, { opacity: 0 });
         tl.to(el, { opacity: 1 }, { duration: 0.6, ease: 'power2.out', at: at + 0.1 });
@@ -473,7 +481,18 @@ export class CinematicMap implements StoryMap {
     // Links leaving the light keep their strands while they fade.
     const woven = new Set([...lit, ...[...this.#links].filter(([, l]) => l.lit > 0).map(([id]) => id)]);
     this.#drawing.weave([...woven].map((id) => this.#linkIndex.get(id) as number));
-    this.#tween(this.#stage, { strands: strandsFor(lit.length) }, fade);
+    const meeting = new Map<string, number>();
+    for (const id of lit) {
+      const e = this.graph.edges.get(id);
+      for (const end of e ? [e.source.id, e.target.id] : []) meeting.set(end, (meeting.get(end) ?? 0) + 1);
+    }
+    const shown = [...r.edgeLevel.values()].filter((level) => level !== 'hidden').length;
+    const exposure = exposureFor(lit.length, Math.max(0, ...meeting.values()));
+    this.#tween(
+      this.#stage,
+      { strands: strandsFor(lit.length), exposure, web: webFor(shown - lit.length) },
+      fade,
+    );
 
     for (const [id, level] of r.edgeLevel) {
       const l = this.#links.get(id);
@@ -864,7 +883,7 @@ export class CinematicMap implements StoryMap {
   }
 
   #drawPicture(view: View, detail: number): Map<string, Spot> {
-    const light = this.#stage.light;
+    const { light, exposure, web } = this.#stage;
     const spots = new Map<string, Spot>();
     const nodes: NodeLook[] = [];
     const lights: Light[] = [];
@@ -879,7 +898,7 @@ export class CinematicMap implements StoryMap {
       spots.set(g.id, spot(view, at));
       const r = (g.r * this.#size(n)) / UNIT;
       nodes.push({ at, r, gain: n.light * light, glow: (n.halo * 0.55 + n.flare * 0.95) * light });
-      const alpha = (n.halo * 0.5 + n.flare * 0.35) * light;
+      const alpha = (n.halo * 0.5 + n.flare * 0.35) * light * exposure;
       if (alpha > 0) {
         lights.push({ at, r: r * 3.6, colour: this.#colours.get(g.colour) as Vec3, alpha, kind: 0 });
       }
@@ -892,13 +911,14 @@ export class CinematicMap implements StoryMap {
       const zb = this.#nodes.get(e.target.id)?.z ?? 0;
       const [p0, c, p1] = this.#threadOf(e.id, za, zb);
       const colour = this.#colours.get(e.colour) as Vec3;
+      const share = light * (web + (exposure - web) * l.lit);
       const big = 1 + 0.55 * l.lit * Math.min(1.35, detail);
       this.#linkData.set(
         [
           ...[...p0, e.geom.length / UNIT],
-          ...[...c, l.light * light],
+          ...[...c, l.light * share],
           ...[...p1, l.head],
-          ...[...colour, l.before * light],
+          ...[...colour, l.before * light * web],
           ...[l.lit, 0.036 * detail, (l.width * detail) / UNIT, l.dash],
           ...[l.pulse, l.wave * light * 1.25, e.style === 'dotted' ? 1 : 0, l.tip],
           ...[...l.tone, e.sign === '-' ? 1 : 0],
@@ -1044,6 +1064,11 @@ export class CinematicMap implements StoryMap {
 
   // ----- Labels -----
 
+  /** Whether a step shows a variable's name. */
+  #names(r: ResolvedMap, id: string): boolean {
+    return r.labels.has(id) && !this.#standingBack.has(id);
+  }
+
   /**
    * Picks a side for each label as the flat map does, with the same placement, but from where the variables and
    * links land on the stage through the step's final 3D camera. Reports the group labels that do not fit.
@@ -1157,13 +1182,19 @@ export class CinematicMap implements StoryMap {
     });
     for (const [id, side] of sides) this.#setSide(id, side, id in r.labelText);
 
-    const labels = requests.flatMap((req) => {
+    const boxes = requests.flatMap((req) => {
       const node = this.graph.nodes.get(req.id);
       const side = sides.get(req.id);
       if (!node || !side) return [];
       const s = place(node, z(req.id));
-      return [boxFor(side, s.x, s.y, node.r * 1.12 * s.scale + 12, req.w, req.h)];
+      const lit = req.priority >= rank('focus');
+      const box = boxFor(side, s.x, s.y, node.r * (lit ? 1.12 : 1) * s.scale + 12, req.w, req.h);
+      const weight = req.priority * 1e4 + node.r * 100 + (this.#degrees.get(req.id) ?? 0);
+      return [{ id: req.id, lit, weight, box }];
     });
+    // With category words on, every variable in view must show its name: colour alone would not do.
+    this.#standingBack = this.#categoryWords ? new Set() : namesStandingBack(boxes);
+    const labels = boxes.filter(({ id }) => !this.#standingBack.has(id)).map(({ box }) => box);
     const loops = r.loops.flatMap((id) => {
       const b = this.#loopStates.get(id);
       return b ? [{ id, at: flat(place(b.at)) }] : [];
@@ -1236,7 +1267,7 @@ export class CinematicMap implements StoryMap {
     // While the presenter has paused to explain, the change shows at once: a paused fade would never end.
     const duration = this.#motion.paused ? 0 : WORDS_FADE;
     const showLabels = (hiddenGroups: Set<string>, fade: number) => {
-      for (const [id, el] of this.#labels) this.#tween(el, { opacity: r.labels.has(id) ? 1 : 0 }, fade);
+      for (const [id, el] of this.#labels) this.#tween(el, { opacity: this.#names(r, id) ? 1 : 0 }, fade);
       for (const [id, { el }] of this.#groupLabels)
         this.#tween(el, { opacity: r.categoryLabels && !hiddenGroups.has(id) ? 1 : 0 }, fade);
       this.#changed();
@@ -1269,7 +1300,12 @@ export class CinematicMap implements StoryMap {
 
   relayout(): void {
     if (!this.current) return;
+    const before = this.#standingBack;
     const hiddenGroups = this.#layoutLabels(this.current);
+    for (const [id, el] of this.#labels) {
+      if (before.has(id) !== this.#standingBack.has(id))
+        this.#motion.set(el, { opacity: this.#names(this.current, id) ? 1 : 0 });
+    }
     for (const [id, { el }] of this.#groupLabels) {
       this.#motion.set(el, { opacity: this.current.categoryLabels && !hiddenGroups.has(id) ? 1 : 0 });
     }
