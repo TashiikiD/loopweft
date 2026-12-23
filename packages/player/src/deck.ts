@@ -2,7 +2,15 @@
 // from a project's story instead of the presentation's own content files. Scenes without steps are left out
 // (there is nothing to show), scene numbers come from the captions (`sceneNumbers`), and an untimed scene
 // counts 0 seconds towards the clock.
-import { type Project, type Scene, type Step, sceneNumbers } from '@loopweft/model';
+import {
+  canBe3d,
+  type MapStyle,
+  mapStyleOf,
+  type Project,
+  type Scene,
+  type Step,
+  sceneNumbers,
+} from '@loopweft/model';
 
 /** A place in the deck: the scene (among the deck's scenes) and the step in it, both from 0. */
 export interface Pos {
@@ -38,6 +46,9 @@ export interface Deck {
   /** The scenes' targets added up. */
   targetSeconds: number;
   scenes: DeckScene[];
+  /** How the project asks for its map to be drawn, and whether its stage has a 3D map at all. */
+  mapStyle: MapStyle;
+  canBe3d: boolean;
 }
 
 /** The deck a project's story makes: its scenes that have steps, in order. */
@@ -62,7 +73,13 @@ export function deckOf(project: Project): Deck {
     });
     clock += target;
   });
-  return { title: project.meta.title, targetSeconds: clock, scenes };
+  return {
+    title: project.meta.title,
+    targetSeconds: clock,
+    scenes,
+    mapStyle: mapStyleOf(project),
+    canBe3d: canBe3d(project),
+  };
 }
 
 export function sceneAt(deck: Deck, pos: Pos): DeckScene {

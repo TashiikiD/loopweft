@@ -143,6 +143,21 @@ describe('the Pictures card', () => {
     await vi.waitFor(() => expect(engine.dispose).toHaveBeenCalledTimes(1));
   });
 
+  it('draws one picture in 3D without changing the project', async () => {
+    downloads();
+    const { engine, opened } = fakeEngine();
+    const { store } = show(small(), engine);
+    const user = userEvent.setup();
+    const card = screen
+      .getByRole('heading', { name: 'Pictures (PNG or SVG)' })
+      .closest('.mantine-Card-root') as HTMLElement;
+    await user.click(within(card).getByLabelText('3D'));
+    await act(() => user.click(screen.getByRole('button', { name: 'Export PNG…' })));
+    await vi.waitFor(() => expect(opened).toHaveLength(1));
+    expect(JSON.parse(opened[0] as string).theme.mapStyle).toBe('3d');
+    expect(store.getState().project.theme.mapStyle).toBeUndefined();
+  });
+
   it('puts every step into one zip, in story order, showing its progress, and can be cancelled', async () => {
     const saved = downloads();
     const { engine, jobs } = fakeEngine();

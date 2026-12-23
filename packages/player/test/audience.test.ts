@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import type { Project } from '@loopweft/model';
 import { ManualClock } from '@loopweft/motion';
+import { MapView, type StoryMapFactory } from '@loopweft/render';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  type AudienceOptions,
   browserHost,
   deckOf,
   initialShowState,
@@ -82,6 +84,71 @@ describe('the audience window', () => {
     expect(audience.story.stage.root.classList.contains('category-words')).toBe(true);
     key('h');
     expect(host.querySelector('.lp-progress')?.classList.contains('hidden')).toBe(true);
+  });
+
+  it('switches the map to 3D and back on M, at the same step, and only where it can', async () => {
+    const made: string[] = [];
+    /** Stands in for the 3D map: a flat one that says it was asked for. */
+    const map3d: StoryMapFactory = (el, o) => {
+      made.push(o.calm ? 'calm' : 'moving');
+      return new MapView(el, o);
+    };
+    const start = (more: Partial<AudienceOptions>, story = project) => {
+      dispose?.();
+      const host = document.createElement('main');
+      document.body.replaceChildren(host);
+      const a = startAudience({
+        host,
+        project: story,
+        show: SHOW,
+        rehearse: false,
+        storage: null,
+        clock: new ManualClock(),
+        ...more,
+      });
+      dispose = a.dispose;
+      return a;
+    };
+    const a = start({ loadMap: async () => map3d });
+    key('ArrowRight');
+    key('ArrowRight');
+    const at = a.story.position;
+    key('m');
+    await vi.waitFor(() => expect(a.story.mapStyle).toBe('3d'), PATIENCE);
+    expect(a.story.position).toEqual(at);
+    key('m');
+    expect(a.story.mapStyle).toBe('flat');
+    key('m');
+    expect(a.story.mapStyle).toBe('3d');
+    expect(made).toEqual(['moving', 'moving']);
+
+    // This computer cannot draw it, or it did not load: flat, and the talk goes on.
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    for (const loadMap of [async () => null, async () => Promise.reject(new Error('gone'))]) {
+      const b = start({ loadMap });
+      key('m');
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(b.story.mapStyle).toBe('flat');
+      expect(b.session?.state.mapStyle).toBe('3d');
+      const before = b.story.position;
+      key('ArrowRight');
+      expect(b.story.position).not.toEqual(before);
+    }
+    vi.restoreAllMocks();
+
+    // A page without the 3D map, and a stage without one, take no notice of M.
+    expect(start({}).session?.state.mapStyle).toBeNull();
+    key('m');
+    const plain = start({});
+    key('m');
+    expect(plain.session?.state.mapStyle).toBeNull();
+    const light = start(
+      { loadMap: async () => map3d },
+      { ...project, theme: { ...project.theme, base: 'light' } },
+    );
+    key('m');
+    expect(light.session?.state.mapStyle).toBeNull();
   });
 
   it('opens where the last run left off', () => {

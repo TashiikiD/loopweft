@@ -14,7 +14,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./cinematic": "./src/cinematic/index.ts",
-    "./cinematic.css": "./src/cinematic/cinematic.css",
     "./render.css": "./src/render.css"
   }
 }

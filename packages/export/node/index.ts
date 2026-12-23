@@ -16,7 +16,15 @@ export { nodeFonts } from './fonts.ts';
 export interface BrowserExportOptions {
   /** The browser's program file (default: LOOPWEFT_CHROME, else the Chrome or Edge installed). */
   browser?: string;
+  /**
+   * Draws in software, not with the graphics chip: about three times slower, and the same bytes every time. Only a 3D
+   * map needs it; a flat one is the same either way it is asked for, and is drawn as ever.
+   */
+  software?: boolean;
 }
+
+/** The 3D map in software (SwiftShader, which Chrome and Edge carry). */
+const SOFTWARE_SWITCHES = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 
 /** The browser to draw with, or a usage error that says how to name one. */
 export function browserForExport(options: BrowserExportOptions = {}): string {
@@ -50,7 +58,7 @@ export class BrowserExporter {
     writeFileSync(file, html);
     let chrome: Chrome | null = null;
     try {
-      chrome = await Chrome.launch(executable);
+      chrome = await Chrome.launch(executable, undefined, options.software ? SOFTWARE_SWITCHES : []);
       const page = await ChromePage.open(chrome);
       await page.goto(pathToFileURL(file).href);
       return new BrowserExporter(chrome, page, folder);

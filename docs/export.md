@@ -40,6 +40,10 @@ Both draw with the same page, so the Studio and the command line make the same p
   (a card, a caption, a label) is drawn at the size the window gives it.
 - **Only the fonts that come with Loopweft are inside the page that draws:** Inter and Fraunces. A theme that
   names another font shows it only if that font is installed on the computer that draws.
+- **A 3D map** ([the 3D map](cinematic.md)) can be in PNG pictures, video, GIF and the one-file HTML, never in SVG or
+  PDF. It starts as the project's Look has it, and each export can choose: **Map: Flat or 3D** in the Studio,
+  `--map-style flat|3d` on the command line. The command line draws it in software, so the same project gives the same
+  file; `--graphics-chip` is about three times as fast, and looks the same, but the bytes vary. The Studio uses the chip.
 
 ## Pictures (PNG)
 
@@ -308,6 +312,9 @@ How long it takes: the frames where something moves are drawn one by one; a held
 the same frame again, which is quick. On a laptop, at 1920 × 1080 and 30 frames a second, the example's whole
 story took about 8 minutes with 3-second holds (6:42, 75 MB) and 11 minutes in the talk's timing (14:04, 91 MB). The Studio shows how far it has got and
 can cancel; the command line shows it on its line in a terminal.
+
+A 3D map never quite holds still, so every frame of it is drawn. On a laptop, an
+8-second step at 1920 × 1080 took about half a minute with `--graphics-chip` and a minute and a half without.
 
 ## GIF
 

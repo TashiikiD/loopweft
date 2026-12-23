@@ -2,12 +2,12 @@
 import { STAGE } from '@loopweft/layout';
 import { createProject, type Project } from '@loopweft/model';
 import { ManualClock, Motion } from '@loopweft/motion';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { cinematicMap, depthOf, poseFor, spot, viewOf, world } from '../src/cinematic/index.ts';
 import { exposureFor, type NameBox, namesStandingBack, webFor } from '../src/cinematic/rules.ts';
 import { type Drawing, LINK_FLOATS, type Moment } from '../src/cinematic/scene.ts';
 import { CinematicMap } from '../src/cinematic/view.ts';
-import { resolveMap, StoryView, storyPositions } from '../src/index.ts';
+import { MapView, resolveMap, type StoryMapFactory, StoryView, storyPositions } from '../src/index.ts';
 import { example } from './helpers.ts';
 
 const project = example();
@@ -18,34 +18,34 @@ class Recorder implements Drawing {
   readonly canvas = document.createElement('canvas');
   last: Moment | null = null;
   weave(): void {}
-  resize(): void {}
+  size: [number, number] = [0, 0];
+  resize(width: number, height: number): void {
+    this.size = [width, height];
+  }
   draw(m: Moment): void {
     this.last = { ...m, links: m.links.slice(), nodes: m.nodes.map((n) => ({ ...n })) };
   }
   dispose(): void {}
 }
 
-function stage(project: Project = example()) {
+function stage(project: Project = example(), options: { calm?: boolean } = {}) {
   const clock = new ManualClock();
   const motion = new Motion(clock);
   const host = document.createElement('div');
   document.body.appendChild(host);
   const drawing = new Recorder();
   let map: CinematicMap | null = null;
-  const story = new StoryView(host, {
-    project,
-    motion,
-    map: (el, o) => {
-      map = new CinematicMap(el, { ...o, drawing });
-      return map;
-    },
-  });
+  const make: StoryMapFactory = (el, o) => {
+    map = new CinematicMap(el, { ...o, drawing });
+    return map;
+  };
+  const story = new StoryView(host, { project, motion, map: make, calm: options.calm === true });
   const view = map as unknown as CinematicMap;
   const moment = () => {
     view.render();
     return drawing.last as Moment;
   };
-  return { clock, motion, story, view, moment };
+  return { clock, motion, story, view, moment, drawing, make };
 }
 
 describe('the rules that stage a map in three dimensions', () => {
@@ -199,5 +199,90 @@ describe('the cinematic map view', () => {
 
   it('is made by the factory a story view takes', () => {
     expect(cinematicMap).toBeTypeOf('function');
+  });
+
+  it('holds still for people who asked for less motion, and in low power', () => {
+    const at = steps.findIndex((s) => s.key === 'S04.3');
+    const [from, to] = [steps[at - 1], steps[at]] as const;
+    const watch = (options: { calm?: boolean; low?: boolean }) => {
+      const { story, clock, moment } = stage(example(), options);
+      if (options.low) story.setLowPower(true);
+      story.show(from?.scene ?? 0, from?.step ?? 0, 'instant');
+      story.show(to?.scene ?? 0, to?.step ?? 0, 'smooth');
+      clock.advance(0.1, 20);
+      const soon = [...moment().view.at];
+      clock.advance(12, 20);
+      const settled = [...moment().view.at];
+      clock.advance(4, 20);
+      const later = [...moment().view.at];
+      story.dispose();
+      return { soon, settled, later };
+    };
+    const moving = watch({});
+    expect(moving.soon).not.toEqual(moving.settled);
+    expect(moving.settled).not.toEqual(moving.later);
+    const calm = watch({ calm: true });
+    expect(calm.soon).toEqual(calm.settled);
+    expect(calm.settled).toEqual(calm.later);
+    const low = watch({ low: true });
+    expect(low.soon).not.toEqual(low.settled);
+    expect(low.settled).toEqual(low.later);
+  });
+
+  it('says how wide its picture is to be, and where the map shows in it', () => {
+    const { story, view, drawing } = stage();
+    story.show(steps[0]?.scene ?? 0, 0, 'instant');
+    const dark = view.bounds();
+    const lit = steps.find((s) => s.key === 'S04.3');
+    story.show(lit?.scene ?? 0, lit?.step ?? 0, 'instant');
+    expect(dark).not.toEqual(view.bounds());
+    const box = view.bounds();
+    expect(box).not.toBeNull();
+    expect(box && box.x0 < box.x1 && box.y0 < box.y1).toBe(true);
+    view.setPictureWidth(3840);
+    expect(drawing.size).toEqual([3840, 2160]);
+    story.setLowPower(true);
+    expect(drawing.size).toEqual([3840, 2160]);
+    story.dispose();
+  });
+});
+
+describe('a stage whose map changes hands', () => {
+  const at = steps.findIndex((s) => s.key === 'S04.3');
+  const step = steps[at];
+
+  it('keeps the step, category words and low power', () => {
+    const { story, make } = stage();
+    story.show(step?.scene ?? 0, step?.step ?? 0, 'instant');
+    story.setCategoryWords(true);
+    story.setMap(null);
+    expect(story.mapStyle).toBe('flat');
+    expect(story.map).toBeInstanceOf(MapView);
+    expect(story.map.categoryWords).toBe(true);
+    const labels = story.map.current?.labels;
+    expect(labels?.size).toBeGreaterThan(0);
+    story.setMap(make);
+    expect(story.mapStyle).toBe('3d');
+    expect(story.map.categoryWords).toBe(true);
+    expect(story.map.current?.labels).toEqual(labels);
+    story.dispose();
+  });
+
+  it('goes flat at the same step when the graphics chip is taken away, or cannot start', () => {
+    const { story, drawing } = stage();
+    story.show(step?.scene ?? 0, step?.step ?? 0, 'instant');
+    const labels = story.map.current?.labels;
+    drawing.canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect(story.mapStyle).toBe('flat');
+    expect(story.map.current?.labels).toEqual(labels);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    story.setMap(() => {
+      throw new Error('no chip');
+    });
+    expect(story.mapStyle).toBe('flat');
+    expect(story.map.current?.labels).toEqual(labels);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+    story.dispose();
   });
 });

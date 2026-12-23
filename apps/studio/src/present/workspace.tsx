@@ -2,7 +2,7 @@
 // console and a rehearsal in one window (@loopweft/player) show over the Studio; the console opens the
 // audience window (audience.html) for the projector. Each presentation is a copy of the project taken when it
 // opens, so nothing edited meanwhile reaches the audience mid-talk.
-import { type Project, plural, readProject, serializeProject } from '@loopweft/model';
+import { mapStyleOf, type Project, plural, readProject, serializeProject } from '@loopweft/model';
 import {
   deckOf,
   fmt,
@@ -14,11 +14,13 @@ import {
   startConsole,
   totalSteps,
 } from '@loopweft/player';
+import type { StoryMapFactory } from '@loopweft/render';
 import { Alert, Button, Card, Group, List, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStudio, useStudioStore } from '../context.tsx';
 import { useStoryWarnings } from '../story/checks.tsx';
+import { loadMap } from './load-map.ts';
 
 type Mode = 'console' | 'rehearse';
 
@@ -30,12 +32,16 @@ interface Presentation {
   project: Project;
   text: string;
   show: string;
+  /** The 3D map, loaded, where the project asks for it and this computer can draw it. */
+  map: StoryMapFactory | null;
 }
 
-function take(project: Project): Presentation | null {
+async function take(project: Project): Promise<Presentation | null> {
   const text = serializeProject(project);
   const read = readProject(text);
-  return read.ok ? { project: read.project, text, show: presentationId(text) } : null;
+  if (!read.ok) return null;
+  const map = mapStyleOf(read.project) === '3d' ? await loadMap().catch(() => null) : null;
+  return { project: read.project, text, show: presentationId(text), map };
 }
 
 /** What the keyboard can reach in the presentation now: not in a hidden part, nor in a closed dialog. */
@@ -111,6 +117,7 @@ function Overlay({
         project,
         show,
         projectText: text,
+        loadMap,
         address: false,
         audience: {
           url: new URL(`audience.html?show=${show}`, location.href).href,
@@ -130,6 +137,8 @@ function Overlay({
       rehearse: true,
       address: false,
       paintPage: false,
+      loadMap,
+      ...(presentation.map ? { map: presentation.map } : {}),
     });
     // Escape leaves the rehearsal (unless it leaves full screen first, which the browser does).
     const onKey = (e: KeyboardEvent) => {
@@ -179,8 +188,8 @@ export function PresentWorkspace() {
   const saved = deck.scenes.length > 0 ? savedSession(deck, new PresentationStore(show), Date.now()) : null;
   const rehearsed =
     deck.scenes.length > 0 ? savedSession(deck, new PresentationStore(rehearsalOf(show)), Date.now()) : null;
-  const start = (mode: Mode) => {
-    const presentation = take(store.getState().project);
+  const start = async (mode: Mode) => {
+    const presentation = await take(store.getState().project);
     if (presentation) setOpen({ mode, presentation });
   };
   const close = useMemo(() => () => setOpen(null), []);
@@ -271,7 +280,7 @@ export function PresentWorkspace() {
                   what is on screen. It opens the audience window for the projector.
                 </Text>
                 <Group>
-                  <Button onClick={() => start('console')}>Open the console</Button>
+                  <Button onClick={() => void start('console')}>Open the console</Button>
                 </Group>
               </Stack>
             </Card>
@@ -292,7 +301,7 @@ export function PresentWorkspace() {
                   </Text>
                 )}
                 <Group>
-                  <Button variant="default" onClick={() => start('rehearse')}>
+                  <Button variant="default" onClick={() => void start('rehearse')}>
                     Rehearse
                   </Button>
                 </Group>

@@ -5,14 +5,14 @@
 // names). A copy made without the notes (for the audience) has no console and no rehearsal notes, whatever
 // the address asks for. The project is embedded in the page (the one-file export); served on this machine,
 // the page has none and plays the polycrisis example, or another one with ?map=<its file's name>; and there
-// only, ?3d shows the slides' map in three dimensions (a live test: @loopweft/render/cinematic, left out of
-// every built page).
+// only, ?3d shows the map in 3D whatever the project asks for. The 3D map (@loopweft/render/cinematic) is only
+// in a page built for a project that asks for one (build/template.ts).
 import '@fontsource-variable/inter/opsz.css';
 import '@fontsource-variable/fraunces/opsz.css';
 import '@fontsource-variable/fraunces/opsz-italic.css';
 import '@loopweft/render/render.css';
 import '../src/player.css';
-import { issueLines, readProject } from '@loopweft/model';
+import { issueLines, mapStyleOf, readProject, withMapStyle } from '@loopweft/model';
 import { h, type StoryMapFactory } from '@loopweft/render';
 import {
   deckOf,
@@ -26,6 +26,8 @@ import {
 
 /** True on the page served on this machine (npm run player), false in a built page: see vite.config.ts. */
 declare const __PLAYER_SERVED__: boolean;
+/** True on a page that holds the 3D map: the one served on this machine, and one built for a 3D map. */
+declare const __PLAYER_3D__: boolean;
 
 const host = document.getElementById('player') as HTMLElement;
 const params = new URLSearchParams(location.search);
@@ -46,17 +48,13 @@ async function exampleText(name: string): Promise<string | null> {
   return (await files[`../../../examples/${name}.loopweft`]?.()) ?? null;
 }
 
-/** The cinematic map, or none: the flat map, where it was not asked for or this browser cannot draw it. */
-async function mapFactory(): Promise<{ map?: StoryMapFactory }> {
-  if (!__PLAYER_SERVED__ || !cinematic) return {};
-  const { canDrawCinematic, cinematicMap } = await import('@loopweft/render/cinematic');
-  if (canDrawCinematic()) {
-    await import('@loopweft/render/cinematic.css');
-    return { map: cinematicMap };
-  }
-  console.warn('This browser cannot draw the 3D map (it needs WebGL 2), so the flat map is shown.');
-  return {};
-}
+/**
+ * Loads the 3D map, or null where this browser cannot draw it. Undefined in a page built without it (one made
+ * for a flat map, which it would make half as large again).
+ */
+const loadMap: (() => Promise<StoryMapFactory | null>) | undefined = __PLAYER_3D__
+  ? async () => (await import('@loopweft/render/cinematic')).liveCinematicMap()
+  : undefined;
 
 function problem(title: string, details: string): void {
   document.body.replaceChildren(
@@ -85,7 +83,7 @@ async function start(): Promise<void> {
     );
     return;
   }
-  const project = result.project;
+  const project = cinematic ? withMapStyle(result.project, '3d') : result.project;
   const show = presentationId(text);
   document.title = project.meta.title;
   const view = params.get('view');
@@ -101,10 +99,13 @@ async function start(): Promise<void> {
       show,
       // The same page, as the audience window: relative, so it works from a file opened from disk.
       audience: { url: `?view=audience${kept}`, name: `loopweft-audience-${show}` },
+      ...(loadMap ? { loadMap } : {}),
     });
     return;
   }
   if (view === 'audience') {
+    // Loaded before the slides start, so a 3D map never shows flat first.
+    const map = mapStyleOf(project) === '3d' ? await loadMap?.() : null;
     host.className = 'lp-audience';
     startAudience({
       host,
@@ -112,7 +113,8 @@ async function start(): Promise<void> {
       show,
       rehearse: notes && params.has('rehearse'),
       capture: params.has('capture'),
-      ...(await mapFactory()),
+      ...(map ? { map } : {}),
+      ...(loadMap ? { loadMap } : {}),
     });
     return;
   }
@@ -122,7 +124,7 @@ async function start(): Promise<void> {
     return;
   }
   document.body.classList.add('lp-start-body');
-  startPage({ host, project, show, notes, query: kept });
+  startPage({ host, project, show, notes, query: kept, offer3d: loadMap !== undefined });
 }
 
 start().catch((err: unknown) => {

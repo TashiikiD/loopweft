@@ -345,7 +345,8 @@ warnings (8 uncited links, 1 unknown sign)."
 
 - `loopweft info <file>`: what a project holds, in one screen.
 - `loopweft meta <file>`: the title, description, author and course; `loopweft theme <file>`: the look
-  (`--base cinematic-dark|light|high-contrast`, `--palette okabe-ito`, …).
+  (`--base cinematic-dark|light|high-contrast`, `--palette okabe-ito`, `--map-style 3d` for a 3D map when presented
+  and in HTML, PNG and video; dark stage only).
 - `loopweft story show <file> <step|scene>`: a step or scene in full; `loopweft var show` and `loopweft link show`:
   a variable or a link in full.
 - `loopweft paths <file> <from> <to>`, `loopweft connected <file>`: paths between variables; the most-connected

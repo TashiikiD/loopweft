@@ -1,5 +1,5 @@
 // Changing what a project says about itself (its title, description, author and course) and how it looks
-// (its base theme, palette and fonts). The project's own palettes are edited in palettes.ts.
+// (its base theme, map style, palette and fonts). The project's own palettes are edited in palettes.ts.
 import { type Meta, MetaSchema, type Project, type Theme, ThemeSchema } from '../schema.ts';
 import { ensureValid, OpError, type OpOutput, parseElement, sameJson } from './support.ts';
 

@@ -1,5 +1,6 @@
 // Source: PolycrisisPresentation src/core/show.ts @ 3e5da10 (private), adapted for Loopweft: the deck comes
 // from the project, and the show also carries the category-in-words mode, which every window shows alike.
+import type { MapStyle } from '@loopweft/model';
 import {
   type Deck,
   firstPos,
@@ -35,6 +36,8 @@ export interface ShowState {
   lowPower: boolean;
   /** Each shown variable's category, in words (decision 22 of the format). */
   categoryWords: boolean;
+  /** The map as the presenter switched it; null: as the project asks (`mapStyleNow`). */
+  mapStyle: MapStyle | null;
   /** When this changed, by the presenter's computer clock (ms): the newest state wins on reconnecting. */
   updatedAt: number;
   /** The window that made the change (its link's id; "" for none): settles two changes made in the same millisecond. */
@@ -59,7 +62,12 @@ export type Command =
   | { type: 'togglePause' }
   | { type: 'toggleBlackout' }
   | { type: 'toggleLowPower' }
-  | { type: 'toggleCategoryWords' };
+  | { type: 'toggleCategoryWords' }
+  | { type: 'toggleMapStyle' };
+
+/** How the audience's map is asked for now: as the presenter switched it, else as the project has it. */
+export const mapStyleNow = (deck: Deck, state: Pick<ShowState, 'mapStyle'>): MapStyle =>
+  deck.canBe3d ? (state.mapStyle ?? deck.mapStyle) : 'flat';
 
 export function initialShowState(now: number, pos: Pos = firstPos()): ShowState {
   return {
@@ -70,6 +78,7 @@ export function initialShowState(now: number, pos: Pos = firstPos()): ShowState 
     blackout: false,
     lowPower: false,
     categoryWords: false,
+    mapStyle: null,
     updatedAt: now,
     writer: '',
   };
@@ -129,6 +138,9 @@ export function reduce(deck: Deck, state: ShowState, cmd: Command, now: number):
       return { ...state, lowPower: !state.lowPower, updatedAt: now };
     case 'toggleCategoryWords':
       return { ...state, categoryWords: !state.categoryWords, updatedAt: now };
+    case 'toggleMapStyle':
+      if (!deck.canBe3d) return state;
+      return { ...state, mapStyle: mapStyleNow(deck, state) === '3d' ? 'flat' : '3d', updatedAt: now };
   }
 }
 
@@ -180,6 +192,7 @@ export function sanitizeShowState(deck: Deck, value: unknown, latest: number): S
     blackout: v.blackout === true,
     lowPower: v.lowPower === true,
     categoryWords: v.categoryWords === true,
+    mapStyle: v.mapStyle === '3d' || v.mapStyle === 'flat' ? v.mapStyle : null,
     writer: typeof v.writer === 'string' && v.writer.length <= 64 ? v.writer : '',
     nav: { kind: 'sync', seq: isCount(v.nav?.seq) ? v.nav.seq : 0 },
   };

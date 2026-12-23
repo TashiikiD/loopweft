@@ -4,25 +4,28 @@
 // build call it.
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { MapStyle } from '@loopweft/model';
 import { build, type Rollup } from 'vite';
 import { SLOT } from '../src/export.ts';
 
 const PAGE = join(dirname(fileURLToPath(import.meta.url)), '..', 'page');
 
-let cached: Promise<string> | null = null;
+const cached = new Map<MapStyle, Promise<string>>();
 
 /**
  * The player's page as one HTML file: the script, the styles and the fonts inside it, nothing loaded from
- * anywhere else. Its project slot is empty. Built once per process; the same sources give the same bytes.
+ * anywhere else. Its project slot is empty. `style`: the page for a map in 3D also holds what draws it. Built
+ * once per process and style; the same sources give the same bytes.
  */
-export function playerTemplate(): Promise<string> {
-  cached ??= buildPlayerTemplate();
-  return cached;
+export function playerTemplate(style: MapStyle = 'flat'): Promise<string> {
+  const built = cached.get(style) ?? buildPlayerTemplate(style);
+  cached.set(style, built);
+  return built;
 }
 
 /** Builds the template afresh (playerTemplate keeps the first build). */
-export async function buildPlayerTemplate(): Promise<string> {
-  const html = await buildOneFile(PAGE);
+export async function buildPlayerTemplate(style: MapStyle = 'flat'): Promise<string> {
+  const html = await buildOneFile(PAGE, { __PLAYER_3D__: JSON.stringify(style === '3d') });
   if (!html.includes(SLOT)) throw new Error('The player page has no project slot.');
   return html;
 }
@@ -30,13 +33,14 @@ export async function buildPlayerTemplate(): Promise<string> {
 /**
  * A Vite page (its folder holds index.html and vite.config.ts) built in memory into one HTML file: its one
  * script, its styles and every font and image inside it, nothing loaded from anywhere else. The same sources
- * give the same bytes. The player's page and the export page (@loopweft/export) are built this way.
+ * give the same bytes. `define`: values put in place of names in the script. The player's page and the export page (@loopweft/export) are built this way.
  */
-export async function buildOneFile(root: string): Promise<string> {
+export async function buildOneFile(root: string, define: Record<string, string> = {}): Promise<string> {
   const result = await build({
     root,
     configFile: join(root, 'vite.config.ts'),
     mode: 'production',
+    define,
     // Silent: the command line's --json output must be one JSON document. A failed build still throws.
     logLevel: 'silent',
     build: {

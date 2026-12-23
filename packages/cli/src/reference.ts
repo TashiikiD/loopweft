@@ -122,6 +122,7 @@ const EXAMPLES: Record<string, Example[]> = {
   theme: [
     { args: ['theme', PROJECT] },
     { args: ['theme', PROJECT, '--base', 'light', '--palette', 'okabe-ito'] },
+    { args: ['theme', PROJECT, '--base', 'cinematic-dark', '--map-style', '3d'] },
   ],
   new: [
     { args: ['new', 'growth.loopweft', '--template', 'limits-to-growth'] },

@@ -4,7 +4,15 @@
 // rather than a frame, and C names categories in words on every window.
 import { KEY_MARK, type Project, referenceSpans, sceneSources, scriptSegments } from '@loopweft/model';
 import { type Clock, FrameClock, Motion } from '@loopweft/motion';
-import { buildGraph, h, namedLoops, resolveMap, StoryView, typeset } from '@loopweft/render';
+import {
+  buildGraph,
+  h,
+  namedLoops,
+  resolveMap,
+  type StoryMapFactory,
+  StoryView,
+  typeset,
+} from '@loopweft/render';
 import { fmt } from './clock.ts';
 import { type Deck, type DeckScene, deckOf, nextPos, type Pos, sceneAt, sceneTag, stepAt } from './deck.ts';
 import { isControlTarget, isTypingTarget, JumpBuffer, jumpDigits, type LocalAction, mapKey } from './keys.ts';
@@ -13,7 +21,7 @@ import { markdownToDom, parseMarkdown } from './markdown.ts';
 import { type AudienceTarget, openAudienceWindow, PROJECTOR_MESSAGES, sendToProjector } from './projector.ts';
 import { nextLine } from './rehearsal.ts';
 import { browserAddress, ShowSession } from './session.ts';
-import type { Command, ShowState } from './show.ts';
+import { type Command, mapStyleNow, type ShowState } from './show.ts';
 import { stageDriver } from './stage.ts';
 import { browserStorage, type KeyValue, PresentationStore } from './storage.ts';
 import { PresenterClock, paceText } from './timing.ts';
@@ -42,6 +50,11 @@ export interface ConsoleOptions {
   clock?: Clock;
   /** Leaves the console (the Studio's way back); a button shows only when given. */
   onClose?: { label: string; run: () => void };
+  /**
+   * The audience window can show the map in 3D as well as flat, so the presenter can switch (M). Called to
+   * learn whether this computer can draw it; null: it cannot, and the map shows flat.
+   */
+  loadMap?: () => Promise<StoryMapFactory | null>;
 }
 
 export interface PresenterConsole {
@@ -62,6 +75,7 @@ const HELP: Array<[string, string]> = [
   ['B or .', 'Black out the audience window'],
   ['L', 'Low-power mode'],
   ['C', 'Name the categories in words'],
+  ['M', 'Switch the map between flat and 3D'],
   ['G / F', 'Notes / script'],
   ['↑ / ↓', 'Scroll the notes'],
   ['T / Shift+T', 'Start or pause / reset the clock'],
@@ -346,6 +360,27 @@ export function startConsole(o: ConsoleOptions): PresenterConsole {
     return b;
   };
 
+  // The map in 3D: offered where the audience window has it and the project's stage has one.
+  const offer3d = o.loadMap !== undefined && deck.canBe3d;
+  /** Whether this computer can draw it: not known until it is first asked for. */
+  let can3d: boolean | null = null;
+  const renderMapChip = (state: ShowState) => {
+    const on = offer3d && mapStyleNow(deck, state) === '3d';
+    ui.chipMap.hidden = !on;
+    ui.chipMap.classList.toggle('warn', can3d === false);
+    ui.chipMap.textContent = can3d === false ? '3D can’t run here: flat map' : '3D map';
+    if (!on || can3d !== null) return;
+    can3d = true;
+    const known = (can: boolean) => {
+      can3d = can;
+      if (shown) renderMapChip(shown);
+    };
+    o.loadMap?.().then(
+      (map) => known(map !== null),
+      () => known(false),
+    );
+  };
+
   const ui = {
     sceneNum: h('div', { class: 'lp-scene-num' }),
     sceneTitle: h('div', { class: 'lp-scene-title' }),
@@ -355,6 +390,7 @@ export function startConsole(o: ConsoleOptions): PresenterConsole {
     chipPaused: h('span', { class: 'lp-chip warn', hidden: true }, 'Animation paused'),
     chipLow: h('span', { class: 'lp-chip', hidden: true }, 'Low-power mode'),
     chipWords: h('span', { class: 'lp-chip', hidden: true }, 'Categories in words'),
+    chipMap: h('span', { class: 'lp-chip', hidden: true }),
     total: h('span', { class: 'lp-t-big' }),
     clockBtn: button(
       '',
@@ -399,7 +435,13 @@ export function startConsole(o: ConsoleOptions): PresenterConsole {
       h(
         'table',
         null,
-        h('tbody', null, ...HELP.map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))),
+        h(
+          'tbody',
+          null,
+          ...HELP.filter(([k]) => offer3d || k !== 'M').map(([k, v]) =>
+            h('tr', null, h('td', null, k), h('td', null, v)),
+          ),
+        ),
       ),
       h(
         'p',
@@ -454,6 +496,14 @@ export function startConsole(o: ConsoleOptions): PresenterConsole {
       () => dispatch({ type: 'toggleCategoryWords' }),
       'quiet',
     ),
+    offer3d
+      ? button(
+          '3D map',
+          'Switch the audience’s map between flat and 3D (M)',
+          () => dispatch({ type: 'toggleMapStyle' }),
+          'quiet',
+        )
+      : null,
     h('span', { class: 'lp-controls-gap' }),
     button('Open audience window', 'Open the audience view in a new window', () => openAudience()),
     button(
@@ -477,7 +527,16 @@ export function startConsole(o: ConsoleOptions): PresenterConsole {
         ui.sceneNum,
         h('div', { class: 'lp-scene-text' }, ui.sceneTitle, ui.sceneSub),
       ),
-      h('div', { class: 'lp-status' }, ui.chipBlackout, ui.chipPaused, ui.chipLow, ui.chipWords, ui.conn),
+      h(
+        'div',
+        { class: 'lp-status' },
+        ui.chipBlackout,
+        ui.chipPaused,
+        ui.chipLow,
+        ui.chipWords,
+        ui.chipMap,
+        ui.conn,
+      ),
     ),
     h(
       'section',
@@ -670,6 +729,7 @@ export function startConsole(o: ConsoleOptions): PresenterConsole {
     ui.chipPaused.hidden = !state.paused;
     ui.chipLow.hidden = !state.lowPower;
     ui.chipWords.hidden = !state.categoryWords;
+    renderMapChip(state);
     root.classList.toggle('is-blackout', state.blackout);
     renderTiming();
   }
@@ -920,6 +980,7 @@ export function startConsole(o: ConsoleOptions): PresenterConsole {
       case 'swallow':
         return;
       case 'show':
+        if (action.cmd.type === 'toggleMapStyle' && !offer3d) return;
         dispatch(action.cmd);
         return;
       case 'digit': {

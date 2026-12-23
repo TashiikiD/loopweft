@@ -607,5 +607,7 @@ export class CinematicScene implements Drawing {
     });
     for (const m of [this.#down, this.#up, this.#grade]) m.dispose();
     this.gl.dispose();
+    // Given back at once: a browser lets a page hold only a few, and the presenter may switch maps often.
+    if (!this.gl.getContext().isContextLost()) this.gl.forceContextLoss();
   }
 }

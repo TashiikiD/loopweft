@@ -15,6 +15,8 @@ export interface StartOptions {
   notes: boolean;
   /** Added to the address of every view the page opens, e.g. "&3d". */
   query?: string;
+  /** The page can draw the map in 3D as well as flat, so M switches between them. */
+  offer3d?: boolean;
   win?: Window;
   storage?: KeyValue | null;
 }
@@ -33,6 +35,9 @@ const KEYS: Array<[string, string, boolean?]> = [
   ['G / F (console)', 'Notes / script', true],
   ['L', 'Low-power mode, if the animation stutters'],
 ];
+
+/** The key a page that also has the 3D map adds. */
+const KEY_3D: [string, string] = ['M', 'Switch the map between flat and 3D'];
 
 /** "Cited in scenes 01, 02 and 05.", with an unnumbered scene by its title; empty when none cites it. */
 export function citedInWords(deck: Deck, sceneIds: string[]): string {
@@ -220,10 +225,9 @@ export function startPage(o: StartOptions): { dispose(): void } {
       h(
         'dl',
         { class: 'lp-start-keys' },
-        ...KEYS.filter(([, , needsNotes]) => o.notes || !needsNotes).flatMap(([k, what]) => [
-          h('dt', null, k),
-          h('dd', null, what),
-        ]),
+        ...[...KEYS, ...(o.offer3d && deck.canBe3d ? [KEY_3D] : [])]
+          .filter(([, , needsNotes]) => o.notes || !needsNotes)
+          .flatMap(([k, what]) => [h('dt', null, k), h('dd', null, what)]),
       ),
     ),
     references.length > 0

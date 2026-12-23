@@ -6,7 +6,11 @@ export default defineConfig(({ command }) => ({
   base: './',
   // Only the page served on this machine plays the example: a built page (the one-file export) never holds it,
   // whatever NODE_ENV says (a test runner sets "test", which would make Vite's own DEV flag true).
-  define: { __PLAYER_SERVED__: JSON.stringify(command === 'serve') },
+  // The 3D map is in the served page, and in a built one only when it is asked for (build/template.ts).
+  define: {
+    __PLAYER_SERVED__: JSON.stringify(command === 'serve'),
+    __PLAYER_3D__: JSON.stringify(command === 'serve'),
+  },
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 4000,

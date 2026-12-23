@@ -1,11 +1,12 @@
 // Source: PolycrisisPresentation src/audience/audience.ts (its render) @ 3e5da10 (private): how a change of
 // the show moves the stage. Taken out of the audience window so the console's live preview moves the same way.
+import type { MapStyle } from '@loopweft/model';
 import type { Motion } from '@loopweft/motion';
 import type { StoryView, Transition } from '@loopweft/render';
 import { renderMode } from './chrome.ts';
 import { type Deck, type Pos, prevPos, sceneAt, stepAt } from './deck.ts';
 import type { ChangeReason } from './session.ts';
-import type { ShowState } from './show.ts';
+import { mapStyleNow, type ShowState } from './show.ts';
 
 export interface StageDriverOptions {
   story: StoryView;
@@ -13,6 +14,8 @@ export interface StageDriverOptions {
   deck: Deck;
   /** The element that blacks the stage out, if this stage shows the blackout. */
   blackout?: HTMLElement;
+  /** Draws the map in this style from now on, if this stage can (the console's preview is always flat). */
+  setMapStyle?(style: MapStyle): void;
 }
 
 /** A function that moves a story view to each new show state. */
@@ -26,6 +29,7 @@ export function stageDriver(
     if (prev && next.skipToken !== prev.skipToken && reason !== 'sync') o.motion.landAll();
     o.motion.setPaused(next.paused);
     o.blackout?.classList.toggle('on', next.blackout);
+    o.setMapStyle?.(mapStyleNow(o.deck, next));
     o.story.setLowPower(next.lowPower);
     o.story.setCategoryWords(next.categoryWords);
     // Blackout, pause or skip alone must not restart or snap the map.

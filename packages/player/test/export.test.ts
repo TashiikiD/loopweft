@@ -29,8 +29,17 @@ describe('the player template', () => {
     // The example is played only by the page served on this machine, never built in.
     expect(template).not.toContain('Global Polycrisis');
     expect(template).not.toContain('urchin barren');
-    // Nor is the cinematic map, which only that page can show.
+    // Nor is what draws a 3D map, in the page for a flat one.
     expect(template).not.toContain('WebGLRenderer');
+  });
+
+  it('holds what draws a 3D map only in the page made for one, still as one file', async () => {
+    const template = await playerTemplate('3d');
+    expect(template).toContain(SLOT);
+    expect(template).toContain('WebGLRenderer');
+    expect(template).not.toMatch(/<script[^>]+src=/);
+    expect(template).not.toMatch(/(?:src|href)=["']\.?\/?assets\//);
+    expect(await buildPlayerTemplate('3d')).toBe(template);
   });
 
   it('builds to the same bytes every time', async () => {

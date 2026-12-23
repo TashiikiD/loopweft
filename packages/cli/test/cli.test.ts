@@ -1426,6 +1426,12 @@ describe('meta and theme', () => {
     expect(saved('meta.loopweft').theme.palette).toBeUndefined();
     const theme = await run('theme', 'meta.loopweft');
     expect(theme.out).toContain('loopweft (the default)');
+
+    expect((await run('theme', 'meta.loopweft', '--map-style', '3d')).code).toBe(0);
+    expect(saved('meta.loopweft').theme.mapStyle).toBe('3d');
+    expect((await json('theme', 'meta.loopweft', '--map-style', 'deep')).code).toBe(2);
+    expect((await run('theme', 'meta.loopweft', '--clear', 'mapStyle')).code).toBe(0);
+    expect(saved('meta.loopweft').theme.mapStyle).toBeUndefined();
   });
 });
 

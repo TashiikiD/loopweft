@@ -14,6 +14,8 @@ Every export but the one-file HTML (that one is `@loopweft/player`'s): so far, p
 - **The stage** (`src/stage.ts`): the project's `StoryView`, moved only by a manual clock, with fonts loaded
   and images decoded before anything is shown. Each job draws on a stage of its own and reaches a step through
   the story from its first step, as a talk does.
+- **A 3D map** is a canvas, which a copy of the page's elements cannot carry: `frame.ts` draws it first and the
+  rest of the stage over it. `node/` has the browser draw it in software when asked (`software`), for the same bytes.
 - **SVG drawings** (`src/svg/`): the laid-out stage read back and written as true SVG (`flatten.ts`): boxes
   with their backgrounds (CSS gradients as SVG gradients, `css.ts`), borders, shadows and masks; text as one SVG
   text per line, placed where the page placed it, its baseline measured in the page; the map's own SVG copied

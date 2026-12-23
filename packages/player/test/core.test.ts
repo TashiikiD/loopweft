@@ -129,10 +129,16 @@ describe('the show', () => {
   });
 
   it('takes back a saved state only if it fits the deck, and shows it at once', () => {
-    const saved = run(start, { type: 'gotoScene', number: 5 }, { type: 'toggleCategoryWords' });
+    const saved = run(
+      start,
+      { type: 'gotoScene', number: 5 },
+      { type: 'toggleCategoryWords' },
+      { type: 'toggleMapStyle' },
+    );
     const read = sanitizeShowState(deck, JSON.parse(JSON.stringify(saved)), LATEST);
     expect(read?.pos).toEqual(saved.pos);
     expect(read?.categoryWords).toBe(true);
+    expect(read?.mapStyle).toBe('3d');
     expect(read?.nav.kind).toBe('sync');
     expect(sanitizeShowState(deck, { pos: { s: 40, b: 0 }, updatedAt: 9 }, LATEST)).toBeNull();
     expect(sanitizeShowState(deck, { pos: { s: '1', b: 0 }, updatedAt: 9 }, LATEST)).toBeNull();
@@ -192,7 +198,7 @@ describe('the show', () => {
   });
 
   it('does nothing for a story without steps', () => {
-    const empty: Deck = { title: 'x', targetSeconds: 0, scenes: [] };
+    const empty: Deck = { title: 'x', targetSeconds: 0, scenes: [], mapStyle: 'flat', canBe3d: true };
     expect(reduce(empty, start, { type: 'next' }, 5)).toBe(start);
   });
 });
@@ -217,9 +223,11 @@ describe('keys', () => {
     expect(mapKey(key('r', { ctrlKey: true }), 'audience')).toBeNull();
   });
 
-  it('gives C to both windows, and the letters each window has of its own', () => {
-    for (const role of ['presenter', 'audience'] as const)
+  it('gives C and M to both windows, and the letters each window has of its own', () => {
+    for (const role of ['presenter', 'audience'] as const) {
       expect(mapKey(key('C'), role)).toEqual({ kind: 'show', cmd: { type: 'toggleCategoryWords' } });
+      expect(mapKey(key('m'), role)).toEqual({ kind: 'show', cmd: { type: 'toggleMapStyle' } });
+    }
     expect(mapKey(key('f'), 'presenter')).toEqual({ kind: 'local', action: 'script' });
     expect(mapKey(key('f'), 'audience')).toEqual({ kind: 'local', action: 'fullscreen' });
     expect(mapKey(key('g'), 'presenter')).toEqual({ kind: 'local', action: 'notes' });

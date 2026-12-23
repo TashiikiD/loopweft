@@ -174,6 +174,8 @@ type Shot = Pose & { lift: number; way: number };
 export interface CinematicMapOptions {
   project: Project;
   motion: Motion;
+  calm?: boolean;
+  lost?: () => void;
   graph?: Graph;
   /** What draws it (tests stand in for the graphics chip). */
   drawing?: Drawing;
@@ -241,6 +243,12 @@ export class CinematicMap implements StoryMap {
   #time = 0;
   readonly #lean = { x: 0, y: 0, w: 0 };
   #lowPower = false;
+  /** Less motion was asked for: no drift or lean, and the camera cuts from shot to shot. */
+  readonly #calm: boolean;
+  #pictureWidth: number | null = null;
+  /** Where the camera last drew from, and where it put each variable. */
+  #view: View | null = null;
+  #spots: ReadonlyMap<string, Spot> = new Map();
   #dirty = false;
   #disposed = false;
   readonly #onResize = () => {
@@ -252,6 +260,7 @@ export class CinematicMap implements StoryMap {
     const { project } = options;
     this.#project = project;
     this.#motion = options.motion;
+    this.#calm = options.calm === true;
     this.graph = options.graph ?? buildGraph(project);
     this.loops = namedLoops(project, this.graph);
     const tokens = themeTokens(project);
@@ -282,6 +291,9 @@ export class CinematicMap implements StoryMap {
     const canvas = this.#drawing.canvas;
     canvas.className = 'map-canvas';
     canvas.setAttribute('aria-hidden', 'true');
+    canvas.addEventListener('webglcontextlost', () => {
+      if (!this.#disposed) options.lost?.();
+    });
     this.#svg = svg('svg', {
       class: 'map-svg',
       viewBox: `0 0 ${STAGE.w} ${STAGE.h}`,
@@ -602,7 +614,8 @@ export class CinematicMap implements StoryMap {
   }
 
   /** Points the camera at the step, and moves each variable to its depth in the same breath. */
-  #aim(r: ResolvedMap, duration: number): void {
+  #aim(r: ResolvedMap, time: number): void {
+    const duration = this.#calm ? 0 : time;
     const all = [...this.graph.nodes.values()];
     const subject = all.filter((n) => rank(r.nodeLevel.get(n.id)) >= rank('focus'));
     const goal = poseFor(r.camera, subject, all);
@@ -777,6 +790,7 @@ export class CinematicMap implements StoryMap {
   // ----- The camera that is never quite still -----
 
   #startDrift(): void {
+    if (this.#calm || this.#lowPower) return;
     const clock = { t: 0 };
     let last = 0;
     this.#drift = this.#motion.play(
@@ -859,6 +873,10 @@ export class CinematicMap implements StoryMap {
 
   /** The picture is drawn at the size the stage shows on the screen, up to 2560 pixels wide. */
   #fit(): void {
+    if (this.#pictureWidth !== null) {
+      this.#drawing.resize(this.#pictureWidth, (this.#pictureWidth * STAGE.h) / STAGE.w);
+      return;
+    }
     const ratio = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
     const shown = this.root.getBoundingClientRect().width || STAGE.w;
     const width = Math.min(2560, Math.max(480, shown * ratio)) * (this.#lowPower ? 0.67 : 1);
@@ -873,6 +891,8 @@ export class CinematicMap implements StoryMap {
     const view = viewOf(pose);
     const detail = Math.min(2.1, Math.max(1, (view.focus / 6) ** 0.62));
     const spots = this.#drawPicture(view, detail);
+    this.#spots = spots;
+    this.#view = view;
     this.#placeOverlays(view, spots);
     this.#minimap.update(this.camera);
   }
@@ -1254,8 +1274,57 @@ export class CinematicMap implements StoryMap {
   setLowPower(on: boolean): void {
     if (this.#lowPower === on) return;
     this.#lowPower = on;
+    // A camera that drifts draws every frame: held still, the map draws only while something moves.
+    this.#drift?.kill();
+    this.#drift = null;
+    Object.assign(this.#lean, { x: 0, y: 0, w: 0 });
+    this.#startDrift();
     this.#fit();
     this.#changed();
+  }
+
+  setPictureWidth(width: number | null): void {
+    this.#pictureWidth = width;
+    this.#fit();
+    this.#changed();
+  }
+
+  picture(): HTMLCanvasElement {
+    this.render();
+    return this.#drawing.canvas;
+  }
+
+  bounds(): { x0: number; y0: number; x1: number; y1: number } | null {
+    this.render();
+    const view = this.#view;
+    const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    const take = (x: number, y: number, r: number) => {
+      box.x0 = Math.min(box.x0, x - r);
+      box.y0 = Math.min(box.y0, y - r);
+      box.x1 = Math.max(box.x1, x + r);
+      box.y1 = Math.max(box.y1, y + r);
+    };
+    if (!view || this.#stage.light <= 0) return null;
+    for (const [id, s] of this.#spots) {
+      const n = this.#nodes.get(id) as NodeState;
+      const g = this.graph.nodes.get(id);
+      if (g && n.light > 0 && s.ahead) take(s.x, s.y, g.r * this.#size(n) * s.scale);
+    }
+    for (const e of this.graph.edges.values()) {
+      const l = this.#links.get(e.id) as LinkState;
+      if (Math.max(l.light, l.before) <= 0) continue;
+      const depth = (id: string) => this.#nodes.get(id)?.z ?? 0;
+      const [p0, c, p1] = this.#threadOf(e.id, depth(e.source.id), depth(e.target.id));
+      for (let i = 0; i <= 24; i++) {
+        const t = i / 24;
+        const at = p0.map(
+          (v, k) => (1 - t) ** 2 * v + 2 * (1 - t) * t * (c[k] as number) + t * t * (p1[k] as number),
+        ) as Vec3;
+        const s = spot(view, at);
+        if (s.ahead) take(s.x, s.y, 4 * s.scale);
+      }
+    }
+    return Number.isFinite(box.x0) ? box : null;
   }
 
   setCategoryWords(on: boolean): void {

@@ -1,11 +1,36 @@
-# The cinematic map (a live test)
+# The 3D map
 
-An optional way to draw a story's map: in three dimensions, lit like the landing page's film. The flat map stays
-the default. Nothing in a project file asks for it, and no published page or export contains it.
+An optional way to show a story's map: in three dimensions, lit like the landing page's film. The flat map stays
+the default, and editing always happens on it.
 
-To see it, run `npm run player` and open <http://localhost:5182/?3d>. The same address without `?3d` plays the
-same steps on the flat map. Add `&map=kelp-forest` or `&map=amazon-rainfall` for the other two
-[examples](../examples/README.md). It needs WebGL 2; without it, the flat map is shown.
+## Choosing it
+
+| Where | How |
+|---|---|
+| The project | The Studio: **Map**, **Look**, **Map when presented**. The command line: `loopweft theme talk.loopweft --map-style 3d`. Saved in the file as `theme.mapStyle` ([the format](format.md)). |
+| While presenting | **M**, in the audience window or the console (or the console's **3D map** button), switches the audience's map between flat and 3D at the step on show. The project does not change. |
+| One export | The Studio's HTML, Pictures and Video cards ask **Flat** or **3D**, starting as the project has it. The command line: `--map-style flat` or `--map-style 3d`. |
+
+Only the dark stage (`cinematic-dark`) has a 3D map. On the light and high-contrast stages the map is flat, and the
+checks say so if the project asks for 3D.
+
+**Always flat:** the map and story editors, the console's own preview, SVG drawings, and PDFs.
+
+**The one-file HTML** holds what draws the 3D map only if it is exported with a 3D map (about 0.6 MB more). A flat
+one has no M key.
+
+To try it on the [examples](../examples/README.md), run `npm run player` and open <http://localhost:5182/?3d>; add
+`&map=kelp-forest` or `&map=amazon-rainfall` for the other two.
+
+## When it cannot run, or should not move
+
+- **A computer that cannot draw it shows the flat map.** It needs WebGL 2 and a graphics chip: a browser drawing in
+  software is too slow for a talk. The console then says "3D can’t run here: flat map".
+- **If the graphics chip stops during a talk**, the flat map takes over at the same step.
+- **Reduced motion:** where the computer is set to show less motion, the camera cuts from shot to shot and nothing
+  drifts. Links still trace and trends still land, as on the flat map.
+- **Low power (L):** a smaller picture, 30 frames a second, and a camera that holds still between moves, so a held
+  step draws nothing new.
 
 ## What it may change, and what it may not
 
@@ -47,28 +72,26 @@ for the polycrisis map, 15 ms for the other two examples, and never over 26 ms; 
 to 3 ms. The large dummy map lit all at once takes some 73 ms on the Intel chip, which is not smooth, and 5 ms on the
 NVIDIA one.
 
-## What it does not cover yet
+## What it does not cover
 
 - A step that lights everything on a map of 60 variables or more is still too crowded to read, as it is on the flat
   map: the names it lights are never set back.
+- The light and high-contrast stages have no 3D map.
 
-- Only the cinematic (dark) theme is designed for; light and high-contrast themes are not.
-- The presenter console's own previews, the Studio and every export draw the flat map.
-- Reduced motion has no special case beyond low-power mode (30 frames a second, a smaller picture).
+## Exports, and identical output
 
-## Identical output, and graphics chips
+PNG pictures, video and GIF can show the 3D map, drawn at the export's own size: 1920 × 1080, or 3840 × 2160 for a
+large picture, whatever the screen. A GIF has only 256 colours, so its soft light shows bands; MP4 suits it better.
 
-Loopweft promises the same bytes for the same input. The cinematic map's numbers keep that promise: every
-position, light and camera is worked out from the story and the `Motion` clock, and a test replays a step and
-compares. The pixels drawn by a graphics chip do not. Measured on one step (S04.4, three seconds in, two runs on
-each of two chips): the bytes differed even between two runs on the same chip, though almost no pixel of one chip
-was more than 2 in 255 away from the other's. Drawn in software (Chrome's SwiftShader), both runs were identical.
+Loopweft promises the same bytes for the same input. Every position, light and camera of the 3D map is worked out
+from the story and the `Motion` clock, so that part always holds. The pixels a graphics chip draws do not: two runs
+on one chip can differ by a shade nobody would see. So:
 
-That is harmless on a live stage. For exports:
+- **The command line draws a 3D map in software** (Chrome's SwiftShader). Two runs give the same picture, byte for
+  byte, on the same computer and browser version. It takes about three times as long.
+- **`--graphics-chip` draws it with the computer's chip**: faster, and it looks the same, but the file is not the same
+  byte for byte. The export says so.
+- **The Studio draws in the browser it runs in**, which uses the chip, and says so.
 
-1. **Draw them in software** (recommended). Slower, but exports already step frame by frame, so only time is lost.
-   Still to be proved: the same bytes on another computer and another processor, for one browser version.
-2. **Draw them with the computer's chip** and say that they look the same but are not identical; tests would then
-   compare within a stated tolerance.
-
-Either way, a flat export stays byte for byte as it is.
+A flat export is not touched by any of this. If a browser can draw no 3D map at all, the export is flat and says so;
+it never changes from one to the other half way.

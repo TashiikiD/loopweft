@@ -6,8 +6,10 @@ import '@fontsource-variable/fraunces/opsz.css';
 import '@fontsource-variable/fraunces/opsz-italic.css';
 import '@loopweft/render/render.css';
 import '@loopweft/player/player.css';
-import { readProject } from '@loopweft/model';
+import { mapStyleOf, readProject } from '@loopweft/model';
 import { browserHost, joinToken, Link, presentationId, startAudience } from '@loopweft/player';
+import type { StoryMapFactory } from '@loopweft/render';
+import { loadMap } from './load-map.ts';
 
 const host = document.getElementById('player') as HTMLElement;
 const show = new URLSearchParams(location.search).get('show') ?? '';
@@ -50,7 +52,12 @@ function join(show: string) {
     waiting.remove();
     document.title = read.project.meta.title;
     host.className = 'lp-audience';
-    startAudience({ host, project: read.project, show, rehearse: false });
+    const { project } = read;
+    const start = (map: StoryMapFactory | null) =>
+      startAudience({ host, project, show, rehearse: false, loadMap, ...(map ? { map } : {}) });
+    // Loaded first, so that a 3D map never shows flat before; if it cannot be, the talk still starts.
+    if (mapStyleOf(project) === '3d') loadMap().then(start, () => start(null));
+    else start(null);
   });
   link.start();
   const ask = () => link.send({ t: 'needProject' });

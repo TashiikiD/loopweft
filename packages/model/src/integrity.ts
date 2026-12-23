@@ -6,6 +6,7 @@
 // person should look. The deck treated several of these as errors because it was one finished talk; in a
 // project being edited they flag work still to do.
 import { hasErrors, type Issue } from './issues.ts';
+import { canBe3d } from './map-style.ts';
 import { listing } from './ops/support.ts';
 import { checkReferences } from './refs.ts';
 import { type Citation, LEVELS, type Project } from './schema.ts';
@@ -52,6 +53,14 @@ export function checkEvidence(project: Project): Issue[] {
       seen.add(key);
     });
   };
+
+  if (project.theme.mapStyle === '3d' && !canBe3d(project)) {
+    warn(
+      'mapStyleUnused',
+      ['theme', 'mapStyle'],
+      `The theme asks for a 3D map, but only the cinematic-dark stage has one: on ${project.theme.base}, the map shows flat.`,
+    );
+  }
 
   const labels = new Map<string, string>();
   project.variables.forEach((v, i) => {

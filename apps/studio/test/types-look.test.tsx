@@ -294,3 +294,17 @@ describe('the Look panel', () => {
     expect(store.getState().project.theme.fonts).toBeUndefined();
   });
 });
+
+describe('the map’s style, in the Look panel', () => {
+  it('asks for a 3D map when presented, on the dark stage only', async () => {
+    const { store, user } = await openPanel('Look');
+    const choice = screen.getByRole('radiogroup', { name: 'Map when presented' });
+    await user.click(within(choice).getByLabelText('3D'));
+    expect(store.getState().project.theme.mapStyle).toBe('3d');
+    await user.click(within(choice).getByLabelText('Flat'));
+    expect(store.getState().project.theme.mapStyle).toBeUndefined();
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Stage' })).getByLabelText('Light'));
+    expect(within(choice).getByLabelText<HTMLInputElement>('3D').disabled).toBe(true);
+    expect(screen.getByText(/Only the dark stage has a 3D map/)).toBeTruthy();
+  });
+});

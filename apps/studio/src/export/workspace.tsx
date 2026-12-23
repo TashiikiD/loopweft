@@ -4,7 +4,7 @@
 // a hidden frame, which starts the first time a picture is made and stays while the workspace is open.
 
 import type { FontReader } from '@loopweft/export';
-import { plural } from '@loopweft/model';
+import { type MapStyle, plural, withMapStyle } from '@loopweft/model';
 import { exportHtml, type HtmlExport, hasNotes, presenterWords } from '@loopweft/player';
 import { Alert, Button, Card, Checkbox, Group, List, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
@@ -13,18 +13,21 @@ import { useStudio, useStudioStore } from '../context.tsx';
 import { chooseHtmlTarget, htmlNameFor } from '../state/files.ts';
 import { DocumentsCard } from './documents.tsx';
 import { type Engine, frameEngine, loadExportPage } from './engine.ts';
+import { MapStyleChoice, useMapStyle } from './map-style.tsx';
 import { studioFonts } from './pdf-fonts.ts';
 import { PicturesCard } from './pictures.tsx';
 import { VideoCard } from './video.tsx';
 
 const megabytes = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
 
-/** The player's one-file page (a separate download, loaded the first time it is needed). */
-export const loadTemplate = async (): Promise<string> =>
-  (await import('virtual:loopweft-player-template')).default;
+/** The player's one-file page, for a flat map or one in 3D (each a separate download, loaded the first time it is needed). */
+export const loadTemplate = async (style: MapStyle): Promise<string> =>
+  style === '3d'
+    ? (await import('virtual:loopweft-player-template-3d')).default
+    : (await import('virtual:loopweft-player-template')).default;
 
 export interface ExportWorkspaceProps {
-  template?: () => Promise<string>;
+  template?: (style: MapStyle) => Promise<string>;
   /** Starts the export engine (default: the export page in a hidden frame). */
   startEngine?: () => Promise<Engine>;
   /** Reads the PDFs' font files (default: the Studio's copies). */
@@ -62,6 +65,7 @@ export function ExportWorkspace({
   const store = useStudioStore();
   const project = useStudio((s) => s.project);
   const [notes, setNotes] = useState(true);
+  const map = useMapStyle(project);
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<HtmlExport | null>(null);
   const scenes = project.story.scenes.length;
@@ -75,7 +79,8 @@ export function ExportWorkspace({
     try {
       const saved = await target;
       if (!saved) return;
-      const result = exportHtml(store.getState().project, await template(), { notes });
+      const shown = withMapStyle(store.getState().project, map.style);
+      const result = exportHtml(shown, await template(map.style), { notes });
       await saved.write(result.html);
       setMade(result);
       notifications.show({
@@ -128,6 +133,14 @@ export function ExportWorkspace({
                     ? `${presenterWords(project, true)} Untick for a copy for the audience: the slides and the sources only.`
                     : 'The story has no speaker notes, script or cues yet.'
                 }
+              />
+              <MapStyleChoice
+                project={project}
+                name="html-map"
+                value={map.style}
+                onChange={map.choose}
+                description="The file also holds what draws the 3D map, and M switches between the two. Where a computer cannot draw it, the map shows flat."
+                disabled={busy}
               />
               <Group>
                 <Button onClick={() => void run()} loading={busy} disabled={steps === 0}>
