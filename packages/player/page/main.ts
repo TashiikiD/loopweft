@@ -4,14 +4,15 @@
 // (the slides alone, with rehearsal notes on N), ?view=audience&capture (stills, at the step the address
 // names). A copy made without the notes (for the audience) has no console and no rehearsal notes, whatever
 // the address asks for. The project is embedded in the page (the one-file export); served on this machine,
-// the page has none and plays the polycrisis example.
+// the page has none and plays the polycrisis example, and there only, ?3d shows the slides' map in three
+// dimensions (a live test: @loopweft/render/cinematic, left out of every built page).
 import '@fontsource-variable/inter/opsz.css';
 import '@fontsource-variable/fraunces/opsz.css';
 import '@fontsource-variable/fraunces/opsz-italic.css';
 import '@loopweft/render/render.css';
 import '../src/player.css';
 import { issueLines, readProject } from '@loopweft/model';
-import { h } from '@loopweft/render';
+import { h, type StoryMapFactory } from '@loopweft/render';
 import {
   deckOf,
   embeddedProject,
@@ -27,6 +28,21 @@ declare const __PLAYER_SERVED__: boolean;
 
 const host = document.getElementById('player') as HTMLElement;
 const params = new URLSearchParams(location.search);
+
+/** "&3d" where the address asks for the cinematic map: kept by every view opened from this one. */
+const cinematic = __PLAYER_SERVED__ && params.has('3d') ? '&3d' : '';
+
+/** The cinematic map, or none: the flat map, where it was not asked for or this browser cannot draw it. */
+async function mapFactory(): Promise<{ map?: StoryMapFactory }> {
+  if (!__PLAYER_SERVED__ || !cinematic) return {};
+  const { canDrawCinematic, cinematicMap } = await import('@loopweft/render/cinematic');
+  if (canDrawCinematic()) {
+    await import('@loopweft/render/cinematic.css');
+    return { map: cinematicMap };
+  }
+  console.warn('This browser cannot draw the 3D map (it needs WebGL 2), so the flat map is shown.');
+  return {};
+}
 
 function problem(title: string, details: string): void {
   document.body.replaceChildren(
@@ -72,7 +88,7 @@ async function start(): Promise<void> {
       project,
       show,
       // The same page, as the audience window: relative, so it works from a file opened from disk.
-      audience: { url: '?view=audience', name: `loopweft-audience-${show}` },
+      audience: { url: `?view=audience${cinematic}`, name: `loopweft-audience-${show}` },
     });
     return;
   }
@@ -84,16 +100,17 @@ async function start(): Promise<void> {
       show,
       rehearse: notes && params.has('rehearse'),
       capture: params.has('capture'),
+      ...(await mapFactory()),
     });
     return;
   }
   // An address naming a step (a link to the old viewer, demo/#S04.2a) opens the slides at that step.
   if (location.hash && parseKey(deckOf(project), location.hash)) {
-    location.replace(`?view=audience${location.hash}`);
+    location.replace(`?view=audience${cinematic}${location.hash}`);
     return;
   }
   document.body.classList.add('lp-start-body');
-  startPage({ host, project, show, notes });
+  startPage({ host, project, show, notes, query: cinematic });
 }
 
 start().catch((err: unknown) => {

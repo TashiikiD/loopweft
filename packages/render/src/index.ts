@@ -66,6 +66,7 @@ export { type TitleState, TitleView } from './overlays/title.ts';
 export { HIDDEN_MAP, type ResolvedMap, type ResolveOptions, rank, resolveMap } from './resolve.ts';
 export { Stage, type StageLayers } from './stage.ts';
 export { FADE, Step, type StepTweenOptions, type Transition } from './step.ts';
+export type { StoryMap, StoryMapFactory } from './story-map.ts';
 export { type StoryPosition, StoryView, storyPositions } from './story-view.ts';
 export {
   categoryColours,

@@ -13,6 +13,8 @@ export interface StartOptions {
   show: string;
   /** Whether the file holds the speaker notes (and so offers the console). */
   notes: boolean;
+  /** Added to the address of every view the page opens, e.g. "&3d". */
+  query?: string;
   win?: Window;
   storage?: KeyValue | null;
 }
@@ -119,14 +121,14 @@ export function startPage(o: StartOptions): { dispose(): void } {
           'Presenter console',
           'Each step beside its speaker notes, script, cues, clocks and sources. It opens the slides in a second window for a projector.',
           'Open the console →',
-          '?view=presenter',
+          `?view=presenter${o.query ?? ''}`,
           true,
         ),
         card(
           'Full-screen slides',
           'The slides alone, as the room sees them. F for full screen, → and ← to step through, N for rehearsal notes.',
           'Open the slides →',
-          '?view=audience&rehearse',
+          `?view=audience&rehearse${o.query ?? ''}`,
         ),
       ]
     : [
@@ -134,7 +136,7 @@ export function startPage(o: StartOptions): { dispose(): void } {
           'Slides',
           'The slides, as the room sees them. F for full screen, → and ← to step through.',
           'Open the slides →',
-          '?view=audience',
+          `?view=audience${o.query ?? ''}`,
           true,
         ),
       ];

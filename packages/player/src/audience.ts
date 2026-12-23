@@ -3,7 +3,7 @@
 // and the window also names categories in words (C), steps on a tap or swipe, and can take stills (capture).
 import type { Project } from '@loopweft/model';
 import { type Clock, FrameClock, IntervalClock, Motion } from '@loopweft/motion';
-import { h, StoryView, themeTokens } from '@loopweft/render';
+import { h, type StoryMapFactory, StoryView, themeTokens } from '@loopweft/render';
 import { keepAwake, ProgressBar } from './chrome.ts';
 import { type Deck, deckOf, parseKey, sceneAt } from './deck.ts';
 import { isControlTarget, isTypingTarget, JumpBuffer, jumpDigits, mapKey } from './keys.ts';
@@ -36,6 +36,8 @@ export interface AudienceOptions {
   address?: boolean;
   /** Paints the page behind the stage in the theme's colour, until disposed (default: yes; not over the Studio). */
   paintPage?: boolean;
+  /** Draws the map another way than the flat one (see `StoryView`). */
+  map?: StoryMapFactory;
   win?: Window;
   storage?: KeyValue | null;
   /** The animation clock (tests step one by hand); by default the display's frames. */
@@ -59,7 +61,7 @@ export function startAudience(o: AudienceOptions): Audience {
   const doc = win.document;
   const deck = deckOf(o.project);
   const motion = new Motion(o.clock ?? (o.capture ? new IntervalClock(60) : new FrameClock()));
-  const story = new StoryView(o.host, { project: o.project, motion });
+  const story = new StoryView(o.host, { project: o.project, motion, ...(o.map ? { map: o.map } : {}) });
   const stops: Array<() => void> = [() => story.dispose(), () => motion.dispose()];
   // Label sizes depend on the web fonts; place them again once the fonts are in.
   void doc.fonts?.ready.then(() => story.relayout());

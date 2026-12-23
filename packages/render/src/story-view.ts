@@ -7,6 +7,7 @@ import { MapView } from './map-view.ts';
 import { OverlayStage } from './overlays/index.ts';
 import { Stage } from './stage.ts';
 import type { Transition } from './step.ts';
+import type { StoryMap, StoryMapFactory } from './story-map.ts';
 import { themeTokens } from './theme.ts';
 
 /** A step's place in the story. */
@@ -27,16 +28,18 @@ export function storyPositions(project: Project): StoryPosition[] {
 export class StoryView {
   readonly project: Project;
   readonly stage: Stage;
-  readonly map: MapView;
+  readonly map: StoryMap;
   readonly overlays: OverlayStage;
   readonly #motion: Motion;
   #at: { scene: number; step: number } | null = null;
 
-  constructor(host: HTMLElement, options: { project: Project; motion: Motion }) {
+  /** `map` draws the map another way than the flat one (`MapView`), e.g. `@loopweft/render/cinematic`'s. */
+  constructor(host: HTMLElement, options: { project: Project; motion: Motion; map?: StoryMapFactory }) {
     this.project = options.project;
     this.#motion = options.motion;
     this.stage = new Stage(host, { base: options.project.theme.base, tokens: themeTokens(options.project) });
-    this.map = new MapView(this.stage.layers.map, { project: options.project, motion: options.motion });
+    const map = { project: options.project, motion: options.motion };
+    this.map = options.map?.(this.stage.layers.map, map) ?? new MapView(this.stage.layers.map, map);
     this.overlays = new OverlayStage(this.stage.layers.overlay, options.motion, options.project);
     // Text marked data-reserve (captions, cards, statements) keeps map labels out of its way.
     this.map.reserve = () =>
@@ -88,6 +91,7 @@ export class StoryView {
   setLowPower(on: boolean): void {
     this.stage.root.classList.toggle('low-power', on);
     this.#motion.setMaxFps(on ? 30 : 0);
+    this.map.setLowPower?.(on);
   }
 
   /** Re-places labels (once web fonts have loaded). */
