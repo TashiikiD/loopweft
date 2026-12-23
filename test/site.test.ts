@@ -7,6 +7,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { readProject } from '../packages/model/src/index.ts';
 import { playerTemplate } from '../packages/player/build/template.ts';
 import { exportHtml } from '../packages/player/src/export.ts';
+import { landingData } from '../scripts/landing/fill.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = mkdtempSync(join(tmpdir(), 'loopweft-site-'));
@@ -21,6 +22,33 @@ describe('the GitHub Pages site', () => {
     const page = readFileSync(join(out, 'index.html'), 'utf8');
     expect(page).toContain('<title>Loopweft</title>');
     expect(existsSync(join(out, 'index.html'))).toBe(true);
+  });
+
+  it('fills the landing page from the example: its map, its references and the numbers it states', () => {
+    const page = readFileSync(join(out, 'index.html'), 'utf8');
+    const read = readProject(readFileSync(join(root, 'examples/polycrisis.loopweft'), 'utf8'));
+    if (!read.ok) throw new Error('The example does not open.');
+    const { variables, links, sources } = read.project;
+    const drawn = /const DATA = (\{.*\});/.exec(page)?.[1];
+    expect(JSON.parse(drawn ?? 'null')).toEqual(JSON.parse(JSON.stringify(landingData(read.project))));
+    expect(page).not.toMatch(/\{\{|\/\*SCRIPT/);
+    const cited = new Set(links.flatMap((l) => (l.citations ?? []).map((c) => c.source))).size;
+    expect(page).toContain(
+      `${variables.length} variables and ${links.length} links, which cite ${cited} sources`,
+    );
+    expect(page).toContain(`links cite ${cited} of these`);
+    expect(page).toContain(`All ${sources.length} sources`);
+    expect(page).toContain(`Map of ${variables.length} connected variables`);
+  });
+
+  it('publishes each picture, film and font the landing page names, and the fonts with their licences', () => {
+    const page = readFileSync(join(out, 'index.html'), 'utf8');
+    const media = new Set([...page.matchAll(/media\/[\w-]+\.\w+/g)].map((m) => m[0]));
+    expect(media).toContain('media/film.mp4');
+    for (const file of media) expect(existsSync(join(out, file)), file).toBe(true);
+    for (const font of ['fraunces', 'inter']) {
+      expect(readFileSync(join(out, `media/${font}-license.txt`), 'utf8')).toContain('SIL OPEN FONT LICENSE');
+    }
   });
 
   it('publishes the JSON Schema where `$schema` points', () => {
