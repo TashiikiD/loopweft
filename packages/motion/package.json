@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Loopweft's own animation engine (MIT): timelines of tweens and calls, GSAP-style eases, and a clock that runs live or steps one exact frame at a time for video.",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

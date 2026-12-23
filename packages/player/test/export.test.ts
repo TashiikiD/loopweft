@@ -1,5 +1,6 @@
 import { type Project, readProject, serializeProject } from '@loopweft/model';
 import { describe, expect, it } from 'vitest';
+import { OWN_NOTICE } from '../build/licences.ts';
 import { buildPlayerTemplate, playerTemplate } from '../build/template.ts';
 import { exportHtml, hasNotes, SIZE_WARNING_BYTES, SLOT, withoutNotes } from '../src/index.ts';
 import { example } from './helpers.ts';
@@ -106,6 +107,17 @@ describe('exporting a project', () => {
     expect(fonts.warnings).toEqual([
       'The font "Georgia" is not included: it shows only on computers where it is installed.',
     ]);
+  });
+
+  it('carries the licences of everything inside it, unseen and unrun', async () => {
+    const template = await playerTemplate();
+    const notices =
+      /<script type="text\/plain" id="loopweft-licences">([\s\S]*?)<\/script>/.exec(template)?.[1] ?? '';
+    expect(notices).toContain(OWN_NOTICE);
+    for (const name of ['@fontsource-variable/inter', 'd3-force', 'zod'])
+      expect(notices).toContain(`=== ${name} `);
+    expect(notices).toContain('SIL OPEN FONT LICENSE');
+    expect(notices).not.toMatch(/\(undefined\)|node_modules/);
   });
 
   it('refuses a template without a project slot', () => {

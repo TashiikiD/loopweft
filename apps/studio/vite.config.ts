@@ -2,6 +2,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { exportPagePlugin } from '../../packages/export/build/plugin.ts';
+import { licencesPlugin } from '../../packages/player/build/licences.ts';
 import { playerTemplatePlugin } from '../../packages/player/build/plugin.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -11,7 +12,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 // one-file page and the export page reach the Studio's Export through virtual modules.
 export default defineConfig({
   base: './',
-  plugins: [playerTemplatePlugin(), exportPagePlugin()],
+  plugins: [playerTemplatePlugin(), exportPagePlugin(), licencesPlugin()],
   // React's automatic JSX runtime through esbuild; no React plugin (and no Fast Refresh) needed.
   esbuild: { jsx: 'automatic' },
   worker: { format: 'es' },

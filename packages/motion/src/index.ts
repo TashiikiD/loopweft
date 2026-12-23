@@ -1,4 +1,4 @@
-// @loopweft/motion: Loopweft's own animation engine (MIT). Timelines of tweens and calls on one playhead,
+// @loopweft/motion: Loopweft's own animation engine. Timelines of tweens and calls on one playhead,
 // GSAP-style eases, and clocks that run live or step exact frames for video. No dependencies.
 export { type Clock, FrameClock, IntervalClock, ManualClock } from './clock.ts';
 export { cubicBezier, type Ease, type EaseSpec, ease } from './ease.ts';

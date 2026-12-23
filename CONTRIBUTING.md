@@ -20,6 +20,14 @@ Thank you for helping. Loopweft is built in small, reviewed slices; this page ex
 - Follow [AGENTS.md](AGENTS.md): deterministic outputs, never invent data, permissive dependencies with
   exact pins, erasable TypeScript syntax and `.ts` import specifiers.
 
+## Your rights and Loopweft's
+
+Loopweft is under the [PolyForm Noncommercial License 1.0.0](LICENSE) with [extra permissions](PERMISSIONS.md), and
+[businesses can buy a licence](COMMERCIAL.md). By opening a pull request you confirm that the work is yours to give (or
+say in it whose it is and under what licence), and you let the licensor, Tashi D, use it and license it to others as part
+of Loopweft on any terms, including paid licences and later versions of this licence. You keep the copyright in your
+work, and you are not paid for it. If you do not agree, please open an issue instead of a pull request.
+
 ## Adding a dependency
 
 Every dependency, development tools included, must use one of the licences listed in

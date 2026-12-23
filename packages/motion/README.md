@@ -1,6 +1,6 @@
 # @loopweft/motion
 
-Loopweft's own animation engine, under the MIT licence like the rest of Loopweft. It replaces GSAP, whose
+Loopweft's own animation engine, under the same licence as the rest of Loopweft. It replaces GSAP, whose
 standard licence does not allow no-code animation builders.
 
 - **Timelines** place tweens, calls and other timelines at times on one playhead. Rendering depends only on
