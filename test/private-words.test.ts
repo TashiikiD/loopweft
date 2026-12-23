@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -235,6 +235,31 @@ const short = (id: string) => id.slice(0, 7);
 describe('the push check', () => {
   const inPush = (dir: string, pushed: string | Buffer, destination?: string) =>
     findPrivateWordsInPush(dir, [WORD], pushed, destination).sort();
+
+  it('accepts a reviewed video, but not a change to its bytes on disk, staged or in history', () => {
+    const repo = repository();
+    const file = 'site/media/draw.mp4';
+    const video = readFileSync(new URL(`../${file}`, import.meta.url));
+    repo.write(file, video);
+    const reviewed = repo.commit('Add the video');
+    expect(repo.found()).toEqual([]);
+    expect(inPush(repo.dir, pushing(reviewed))).toEqual([]);
+
+    repo.write(file, video.subarray(0, -1));
+    expect(() => repo.found()).toThrow(`${file} (working) is not the video that was reviewed`);
+    repo.git('add', file);
+    repo.write(file, video);
+    expect(() => repo.found()).toThrow(`${file} (staged) is not the video that was reviewed`);
+    repo.git('commit', '-m', 'Change the video');
+    const tip = repo.commit('Restore the video');
+    expect(() => inPush(repo.dir, pushing(tip))).toThrow(`file ${file} is not the video that was reviewed`);
+  });
+
+  it('accepts a reviewed video only at its own path', () => {
+    const repo = repository();
+    repo.write('other.mp4', readFileSync(new URL('../site/media/draw.mp4', import.meta.url)));
+    expect(() => repo.found()).toThrow('other.mp4 (untracked) is not UTF-8 text');
+  });
 
   it('stops a commit whose message has the word, in any letter case', () => {
     const repo = repository();

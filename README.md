@@ -2,6 +2,11 @@
 
 A studio for beautiful, animated causal systems maps.
 
+[![A glowing map of connected crises, from war and energy prices to food, politics and climate.](site/media/share.jpg)](https://tashiikid.github.io/loopweft/)
+
+**[Watch the 90-second film and follow a shock through the map](https://tashiikid.github.io/loopweft/)**, or
+[open the Studio](https://tashiikid.github.io/loopweft/studio/) and draw your own.
+
 Draw a causal map, cite its evidence, author an animated story step by step, then present it with a
 presenter console or share it as one HTML file. Loopweft runs in Chrome or Edge from a link, and later as
 Windows and Mac apps. A documented command-line tool lets AI agents build and edit maps for anyone who wants
@@ -89,7 +94,7 @@ text, in the custom field "DataViz sources".
 | `apps/studio` | The Studio, where maps are drawn and edited ([try it](https://tashiikid.github.io/loopweft/studio/)) |
 | `packages/player` | The presentation runtime: the audience window, the presenter console, rehearsal notes, the start page and the one-file HTML export ([the example](https://tashiikid.github.io/loopweft/demo/), exported) |
 | `packages/export` | Every other export: pictures (PNG), drawings (SVG), the PDFs, video (MP4, WebM) and GIF ([what each holds](docs/export.md)) |
-| `site/` | The GitHub Pages landing page (`npm run site` builds `_site/`) |
+| `site/` | The GitHub Pages landing page, its film and pictures. `npm run site` fills it from the polycrisis example and builds `_site/` |
 | `test/` | Repository rules, such as the dependency licence check |
 | `.github/workflows/` | CI (`npm run verify` on Windows, macOS and Linux) and the Pages deploy |
 

@@ -2,11 +2,25 @@
 // reads each file as git holds it for the next commit, not only as it is on disk, and, before a push, every
 // commit the push sends.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /** Images, fonts and PDFs: no text to read. */
 const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|pdf)$/i;
+
+/**
+ * The videos on the landing page, by path, with the SHA-256 of the copy a person watched and whose metadata was
+ * read. A video has no text to search, so only these exact bytes pass: a changed or new video is reviewed first.
+ */
+const REVIEWED: Record<string, string> = {
+  'site/media/animate.mp4': '2834904a75167e3374b321fc679918ce5de8c25810e165250ab5a4589d7db58f',
+  'site/media/cite.mp4': '534b968fca4c1bab4061999635d551cb55dc9bd9e11c35d6cf11e341025c36db',
+  'site/media/draw.mp4': 'e38781f53bd518ce82afa0282288ab3a4a5311c04e7cadf085200b18950b2882',
+  'site/media/film.mp4': 'a7dfa0c2396db7812afdf37c68112e92ae5e511a9f26de8dd499f8a6b3bc72ea',
+  'site/media/hero.mp4': '38b0807a3f7926642ca0dbf135e39165f2429ef50b9217d01a418e95180572a5',
+  'site/media/present.mp4': '6c889a2521f3800ef01bcb98675370ef7d5e4a18c6f347e22b661412b6552890',
+};
 
 /** The index entry of a submodule names a commit, not a file. */
 const SUBMODULE = '160000';
@@ -132,9 +146,17 @@ function types(root: string, ids: string[]): Map<string, string> {
 
 /**
  * The text of a file, to look for words in: UTF-8, or UTF-16 where the file starts with UTF-16's byte order
- * mark. Bytes that are not valid text in that encoding throw, naming `what`, so no word hides behind them.
+ * mark. Bytes that are not valid text in that encoding throw, naming `what`, so no word hides behind them. A
+ * video in REVIEWED has no text, and throws unless it is the copy that was reviewed.
  */
-function readable(content: Buffer, what: string): string {
+function readable(file: string, content: Buffer, what: string): string {
+  const reviewed = REVIEWED[file];
+  if (reviewed !== undefined) {
+    if (createHash('sha256').update(content).digest('hex') === reviewed) return '';
+    throw new Error(
+      `${what} is not the video that was reviewed. Watch it, read its metadata, then update REVIEWED.`,
+    );
+  }
   const encoding =
     content[0] === 0xff && content[1] === 0xfe
       ? 'utf-16le'
@@ -231,7 +253,7 @@ export function findPrivateWords(root: string, words: readonly string[]): string
   if (wanted.length === 0) return [];
   const found: string[] = [];
   const read = (file: string, copy: 'staged' | 'working' | 'untracked', content: Buffer) => {
-    const text = fold(readable(content, `${file} (${copy})`));
+    const text = fold(readable(file, content, `${file} (${copy})`));
     for (const word of wanted) if (text.includes(word)) found.push(`${file} (${copy}): "${word}"`);
   };
   const onDisk = (file: string, copy: 'working' | 'untracked') => {
@@ -395,7 +417,7 @@ export function findPrivateWordsInPush(
     for (const { file, id, text } of changed.get(commit) ?? []) {
       read(commit, `path ${file}`, file);
       const content = contents.get(id) ?? Buffer.alloc(0);
-      if (text) read(commit, `file ${file}`, readable(content, `${commit.slice(0, 7)} file ${file}`));
+      if (text) read(commit, `file ${file}`, readable(file, content, `${commit.slice(0, 7)} file ${file}`));
     }
   }
   return found;
