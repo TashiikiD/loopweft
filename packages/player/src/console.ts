@@ -2,7 +2,14 @@
 // (private), adapted for Loopweft: every part is read from the project (scenes, steps, cues, speaker notes,
 // the script and its key marks, sources and citations), the live preview is a second stage in the page
 // rather than a frame, and C names categories in words on every window.
-import { KEY_MARK, type Project, referenceSpans, sceneSources, scriptSegments } from '@loopweft/model';
+import {
+  KEY_MARK,
+  locatorText,
+  type Project,
+  referenceSpans,
+  sceneSources,
+  scriptSegments,
+} from '@loopweft/model';
 import { type Clock, FrameClock, Motion } from '@loopweft/motion';
 import { buildGraph, h, namedLoops, resolveMap, StoryView, typeset } from '@loopweft/render';
 import { fmt } from './clock.ts';
@@ -185,7 +192,11 @@ export function onScreenView(
   const loopData = new Map(project.loops.map((l) => [l.id, l]));
   const name = (id: string) => (variables.get(id)?.label ?? id).replace(/\s*\n\s*/g, ' ');
   const cite = (c: { source: string; pages?: string; strength?: string; note?: string }) =>
-    [`${sources.get(c.source)?.label ?? c.source}${c.pages ? `, p. ${c.pages}` : ''}`, c.strength, c.note]
+    [
+      `${sources.get(c.source)?.label ?? c.source}${c.pages ? `, ${locatorText(c.pages)}` : ''}`,
+      c.strength,
+      c.note,
+    ]
       .filter(Boolean)
       .join(' · ');
   /** Each citation with its pages, strength and note; or says that nothing is cited. */

@@ -10,6 +10,7 @@ import {
   findCitation,
   type LookupResult,
   listing,
+  locatorText,
   lookupDoi,
   OpError,
   type Project,
@@ -34,7 +35,7 @@ const STRENGTHS = ['strong', 'moderate', 'weak'] as const;
 
 /** A locator as people read it after a source's id: "L p. 4", "L pp. 4–5". */
 const cited = (c: Pick<Citation, 'source' | 'pages'>) =>
-  `${c.source}${c.pages === undefined ? '' : ` ${/[–—,-]/.test(c.pages) ? 'pp.' : 'p.'} ${c.pages}`}`;
+  `${c.source}${c.pages === undefined ? '' : ` ${locatorText(c.pages)}`}`;
 
 export const citationText = (c: Citation) =>
   `${cited(c)}${c.strength ? ` · ${c.strength}` : ''}${c.note ? ` · ${c.note}` : ''}`;

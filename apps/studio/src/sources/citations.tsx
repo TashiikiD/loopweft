@@ -1,7 +1,14 @@
 // Citing sources on variables, links and loops: an element's citations, each with its pages, strength and
 // note to change or remove, and a form that cites a source on one element or on many at once. Every change
 // is one of the model's operations (the ones `loopweft cite` runs), one undoable step each.
-import { addCitation, type Citation, type Project, removeCitation, setCitation } from '@loopweft/model';
+import {
+  addCitation,
+  type Citation,
+  locatorText,
+  type Project,
+  removeCitation,
+  setCitation,
+} from '@loopweft/model';
 import {
   ActionIcon,
   Anchor,
@@ -72,7 +79,7 @@ function CitationRow({
   // it edits; the id is shown only where another source has the same label.
   const label = source?.label;
   const named = label && label !== citation.source ? `${label} [${citation.source}]` : citation.source;
-  const who = `${named}${citation.pages ? `, p. ${citation.pages}` : ''}${repeat ? `, citation ${repeat.n} of ${repeat.of}` : ''}`;
+  const who = `${named}${citation.pages ? `, ${locatorText(citation.pages)}` : ''}${repeat ? `, citation ${repeat.n} of ${repeat.of}` : ''}`;
   const shared = !!label && project.sources.some((s) => s.id !== citation.source && s.label === label);
   const set = (changes: Parameters<typeof setCitation>[3]) =>
     edit((p) => setCitation(p, element, index, changes));

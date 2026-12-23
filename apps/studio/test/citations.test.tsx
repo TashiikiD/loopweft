@@ -60,15 +60,15 @@ describe('citing in the inspector', () => {
     ]);
     expect(store.getState().past.at(-1)?.label).toBe('Cited U pp. 11–12 on L2.');
 
-    const row = screen.getByRole('group', { name: 'Citation of Other (2021) [U], p. 11–12' });
-    const note = within(row).getByRole('textbox', { name: 'Note: Other (2021) [U], p. 11–12' });
+    const row = screen.getByRole('group', { name: 'Citation of Other (2021) [U], pp. 11–12' });
+    const note = within(row).getByRole('textbox', { name: 'Note: Other (2021) [U], pp. 11–12' });
     await user.type(note, 'Fig. 2{Enter}');
     await user.click(within(row).getByRole('radio', { name: 'Strong' }));
     expect(store.getState().project.links[1]?.citations).toEqual([
       { source: 'U', pages: '11–12', strength: 'strong', note: 'Fig. 2' },
     ]);
     await user.click(
-      within(row).getByRole('button', { name: 'Remove the citation of Other (2021) [U], p. 11–12' }),
+      within(row).getByRole('button', { name: 'Remove the citation of Other (2021) [U], pp. 11–12' }),
     );
     expect(store.getState().project.links[1]?.citations).toEqual([]);
     store.getState().undo();

@@ -7,7 +7,7 @@
 // - Drag from a variable's handle (the ring that shows on it) to another variable to link them; the sign
 //   is asked, never assumed. Click an arrowhead to flip its link's sign.
 // - Delete removes what is selected; Ctrl+F finds a variable; the home view is framed from here.
-import { arrivingMarks, badgeOffsets, type Pt } from '@loopweft/layout';
+import { arrivingMarks, badgeOffsets, type Pt, RING_R } from '@loopweft/layout';
 import {
   addLink,
   flipSign,
@@ -163,6 +163,7 @@ const Edge = memo(function Edge({
   k: number;
 }) {
   const sign = edge.sign === '+' ? 'plus' : edge.sign === '-' ? 'minus' : 'unknown';
+  const end = edge.geom.ring ?? edge.geom.p1;
   return (
     <g
       className={`lw-edge style-${edge.style}${edge.conditional ? ' conditional' : ''}${edge.optional ? ' optional' : ''}${selected ? ' selected' : ''}${lit ? ' lit' : ''}`}
@@ -172,7 +173,13 @@ const Edge = memo(function Edge({
       <path className="hit" d={edge.geom.d} />
       <path className="line" d={edge.geom.d} />
       <path className={`head ${sign}`} d={edge.geom.head} />
-      <circle className="head-hit" data-sign={edge.id} cx={edge.geom.p1.x} cy={edge.geom.p1.y} r={9 / k}>
+      <circle
+        className="head-hit"
+        data-sign={edge.id}
+        cx={end.x}
+        cy={end.y}
+        r={edge.geom.ring ? Math.max(9 / k, RING_R) : 9 / k}
+      >
         <title>{edge.sign === '?' ? 'Choose the sign' : 'Flip the sign'}</title>
       </circle>
       {edge.sign === '?' && (

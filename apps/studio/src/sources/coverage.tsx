@@ -1,7 +1,7 @@
 // How far the map's evidence reaches: the links, variables and named loops that cite a source and those that
 // cite nothing, with the citations by strength. Rows can be chosen and cited in one go, or shown on the map; what
 // is cited from the list of what cites nothing stays in it until the list is left.
-import { type Citation, evidenceCoverage, signText } from '@loopweft/model';
+import { type Citation, evidenceCoverage, locatorText, signText } from '@loopweft/model';
 import {
   Anchor,
   Button,
@@ -29,8 +29,6 @@ const KINDS: { value: Kind; label: string }[] = [
   { value: 'loop', label: 'Named loops' },
 ];
 
-const pagesText = (pages: string) => `${/[–—,-]/.test(pages) ? 'pp.' : 'p.'} ${pages}`;
-
 export function Coverage() {
   const project = useStudio((s) => s.project);
   const coverage = useMemo(() => evidenceCoverage(project), [project]);
@@ -47,7 +45,7 @@ export function Coverage() {
     citations
       .map(
         (c) =>
-          `${label.get(c.source) ?? c.source}${c.pages ? ` ${pagesText(c.pages)}` : ''}${c.strength ? ` (${c.strength})` : ''}`,
+          `${label.get(c.source) ?? c.source}${c.pages ? ` ${locatorText(c.pages)}` : ''}${c.strength ? ` (${c.strength})` : ''}`,
       )
       .join('; ');
 

@@ -243,7 +243,7 @@ A link says that a change in one variable (`from`) tends to change another (`to`
 |---|---|
 | `id` | **Required.** |
 | `from`, `to` | Variable ids. **Required.** |
-| `sign` | **Required.** `+`: the target tends to move in the same direction as the source. `-`: in the opposite direction. `?`: not known. All else equal; the sign says nothing about the size of the effect or whether it is good or bad. |
+| `sign` | **Required.** `+`: the target tends to move in the same direction as the source. `-`: in the opposite direction. `?`: not known. The map ends a `+` link in an arrowhead, a `-` link in a bar and a `?` link in a question mark in a ring. All else equal; the sign says nothing about the size of the effect or whether it is good or bad. |
 | `type` | A link type id. |
 | `conditional` | `true` when the effect holds only under some conditions (drawn dashed when lit). Default: `false`. |
 | `delay` | `true` when the effect takes notably long. |
@@ -266,7 +266,7 @@ Variables, links, loops and some overlays carry a list of citations.
 | Field | Meaning |
 |---|---|
 | `source` | A source id. **Required.** |
-| `pages` | Pages or another locator: `"7"`, `"11–12"`, `"e11"`, `"S4"`. Up to 60 characters. |
+| `pages` | Pages or another locator: `"7"`, `"11–12"`, `"e11"`, `"S4"`, `"Abstract"`. Up to 60 characters. Shown with p. or pp. when it is made of page numbers, else as it is written. |
 | `strength` | How strongly the source supports this element, in the author's judgement: `strong`, `moderate` or `weak`. |
 | `note` | A figure, table or short quotation, e.g. `"Fig. 6c"`. |
 
@@ -400,7 +400,7 @@ Overlays are drawn over the map in list order, later ones on top. Each has a `ty
 | `title` | `title` (required), `subtitle`, `lines` | A title page over the map. |
 | `statement` | `lines` (required), `kicker`, `style`, `place`, `citations` | Large type: a question, a closing line, a short title or a caveat. `style`: `hero`, `question`, `closing`, `title` or `note`. `kicker`: a small line above, e.g. "INTERVENTION A". |
 | `cards` | `items` (required: each a `title`, an optional `sub` and an optional `icon`), `title`, `active`, `place`, `citations` | Cards: a column beside the map (`left`, the default, or `right`), or a compact grid in the top or bottom band. `active`: the highlighted cards, counted from 0; the rest recede. A card shows its `icon` in place of its number. |
-| `legend` | `place`, `citations` | The project's roles and link styles. |
+| `legend` | `place`, `citations` | The project's roles and link styles (with “Not known” when a link's sign is `?`). |
 | `image` | `asset` and `alt` (required), `caption`, `credit`, `place`, `citations` | An embedded image. `alt` says what it shows, for people who cannot see it. |
 
 ### Card diagrams

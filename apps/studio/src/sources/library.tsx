@@ -3,6 +3,7 @@
 import {
   evidenceCoverage,
   type LookupFailure,
+  locatorText,
   type Project,
   plural,
   type ReferenceDraft,
@@ -71,9 +72,7 @@ export function useShowOnMap() {
 }
 
 const citedText = (c: { pages?: string; strength?: string; note?: string }) =>
-  [c.pages ? `${/[–—,-]/.test(c.pages) ? 'pp.' : 'p.'} ${c.pages}` : '', c.strength ?? '', c.note ?? '']
-    .filter(Boolean)
-    .join(' · ');
+  [c.pages ? locatorText(c.pages) : '', c.strength ?? '', c.note ?? ''].filter(Boolean).join(' · ');
 
 // ----- the list -----
 

@@ -275,6 +275,19 @@ describe('what the console reads from the project', () => {
     expect(rows.find((t) => t.startsWith('legend'))).toBe(`legend${label}, p. 7 · strong · Figure 2`);
   });
 
+  it('writes a range of pages with pp., and a section name without p.', () => {
+    const cited = structuredClone(project);
+    const overlay = cited.story.scenes[3]?.steps[0]?.overlays.find((o) => o.type === 'legend');
+    if (!overlay || !('citations' in overlay)) throw new Error('no legend');
+    overlay.citations = [
+      { source: 'L', pages: '559–560' },
+      { source: 'L', pages: 'Abstract' },
+    ];
+    const label = project.sources.find((s) => s.id === 'L')?.label;
+    const rows = onScreenView(cited, deckOf(cited), { s: 3, b: 0 }).map((r) => r.textContent ?? '');
+    expect(rows.find((t) => t.startsWith('legend'))).toBe(`legend${label}, pp. 559–560; ${label}, Abstract`);
+  });
+
   it('says when a step has nothing cited on screen', () => {
     const empty = {
       ...project,

@@ -1,6 +1,6 @@
 // Source: PolycrisisPresentation src/viz/cards.ts @ 539bc8e (private), on @loopweft/motion: the cards come
 // from the overlay, each with its icon or number, with the sources it cites beneath.
-import type { CardIcon, Citation, Overlay, Project } from '@loopweft/model';
+import { type CardIcon, type Citation, locatorText, type Overlay, type Project } from '@loopweft/model';
 import { land, type Motion, type Props, type Timeline } from '@loopweft/motion';
 import { glyph, h, svg, typeset } from '../dom.ts';
 import { cardIcon } from '../icons.ts';
@@ -30,7 +30,7 @@ export function citationLine(project: Project, citations: Citation[] | undefined
   return citations
     .map((c) => {
       const label = sources.get(c.source)?.label ?? c.source;
-      return c.pages ? `${label}, p. ${c.pages}` : label;
+      return c.pages ? `${label}, ${locatorText(c.pages)}` : label;
     })
     .join('; ');
 }

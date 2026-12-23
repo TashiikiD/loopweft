@@ -1,5 +1,6 @@
 // Source: PolycrisisPresentation src/viz/legend.ts (LegendView) @ 539bc8e (private), on @loopweft/motion: the
 // roles and their names come from the project's types.
+import { unknownMark } from '@loopweft/layout';
 import type { Overlay, Project } from '@loopweft/model';
 import { land, type Motion, type Timeline } from '@loopweft/motion';
 import { glyph, h, svg } from '../dom.ts';
@@ -9,13 +10,22 @@ import { Step, type Transition } from '../step.ts';
 export type LegendState = Extract<Overlay, { type: 'legend' }>;
 
 /** The words for the link samples. */
-export const LEGEND_LINKS = { plus: 'Increases', minus: 'Decreases', conditional: 'Conditional' };
+export const LEGEND_LINKS = {
+  plus: 'Increases',
+  minus: 'Decreases',
+  unknown: 'Not known',
+  conditional: 'Conditional',
+};
 
-/** A link sample: increases (arrowhead), decreases (bar) or conditional (dashed). */
-function linkGlyph(kind: 'plus' | 'minus' | 'conditional'): SVGSVGElement {
+type LinkKind = keyof typeof LEGEND_LINKS;
+
+/** A link sample: increases (arrowhead), decreases (bar), not known (question mark in a ring) or conditional (dashed). */
+function linkGlyph(kind: LinkKind): SVGSVGElement {
   const el = svg('svg', { class: `lg-link ${kind}`, viewBox: '0 0 54 16', width: 54, height: 16 });
-  el.appendChild(svg('path', { d: 'M2 8H42', class: 'lg-line' }));
+  el.appendChild(svg('path', { d: kind === 'unknown' ? 'M2 8H37' : 'M2 8H42', class: 'lg-line' }));
   if (kind === 'minus') el.appendChild(svg('path', { d: 'M44 1.5H47.5V14.5H44Z', class: 'lg-head' }));
+  else if (kind === 'unknown')
+    el.appendChild(svg('path', { d: unknownMark({ x: 44.5, y: 8 }, 7), class: 'lg-head' }));
   else el.appendChild(svg('path', { d: 'M52 8L41 2.5V13.5Z', class: 'lg-head' }));
   return el;
 }
@@ -56,7 +66,8 @@ export class LegendView {
         icon.append(...glyph(shapeGlyph(role.shape, role.shape === 'ring' ? 11 : 12.5)));
         return h('div', { class: 'lg-item' }, icon, h('span', null, role.name));
       });
-      const kinds: ('plus' | 'minus' | 'conditional')[] = ['plus', 'minus'];
+      const kinds: LinkKind[] = ['plus', 'minus'];
+      if (this.#project.links.some((l) => l.sign === '?')) kinds.push('unknown');
       if (this.#project.links.some((l) => l.conditional)) kinds.push('conditional');
       const links = kinds.map((kind) =>
         h('div', { class: 'lg-item' }, linkGlyph(kind), h('span', null, LEGEND_LINKS[kind])),

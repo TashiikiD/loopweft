@@ -59,5 +59,9 @@ describe('the link a click means', () => {
     expect(nearestOtherLink(under(['B']), 0, 0, '.hit', at, curves, 'B')).toBeNull();
     expect(nearestOtherLink({} as Document, 0, 0, '.hit', at, curves, 'B')).toBeNull();
     expect(arrowheadTakesClick(at, b, null)).toBe(true);
+    // An unknown sign's ring is clicked at its own centre, which lies past the end of the line.
+    const centre = { x: b.p1.x + 9, y: b.p1.y };
+    expect(arrowheadTakesClick(centre, b, { distance: 4 })).toBe(false);
+    expect(arrowheadTakesClick(centre, { ...b, ring: centre }, { distance: 4 })).toBe(true);
   });
 });

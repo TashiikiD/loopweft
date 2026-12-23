@@ -53,7 +53,9 @@ export {
   quad,
   quadLength,
   quadSegment,
+  RING_R,
   segmentsCross,
+  unknownMark,
 } from './geometry.ts';
 export {
   arrivingMarks,

@@ -9,6 +9,7 @@ import {
   CARD_ICONS,
   type Citation,
   imageDataUri,
+  locatorText,
   moveOverlay,
   OpError,
   type OpOutput,
@@ -148,7 +149,7 @@ function Citations({
         // Named by the source's label and id (two sources may share a label), so each field says which it edits;
         // the id is shown only where another source has the same label.
         const label = project.sources.find((s) => s.id === c.source)?.label;
-        const at = c.pages ? `, p. ${c.pages}` : '';
+        const at = c.pages ? `, ${locatorText(c.pages)}` : '';
         const who = `${label && label !== c.source ? `${label} [${c.source}]` : c.source}${at}`;
         const shared = !!label && project.sources.some((s) => s.id !== c.source && s.label === label);
         return (
@@ -162,7 +163,7 @@ function Citations({
                 <ActionIcon
                   variant="subtle"
                   size="xs"
-                  aria-label={`Remove the citation of ${c.source}${c.pages ? ` p. ${c.pages}` : ''}`}
+                  aria-label={`Remove the citation of ${c.source}${c.pages ? ` ${locatorText(c.pages)}` : ''}`}
                   onClick={() => {
                     const next = citations.filter((_, k) => k !== i);
                     onChange(next.length ? next : null);

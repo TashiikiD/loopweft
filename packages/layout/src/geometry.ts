@@ -1,8 +1,8 @@
 // Source: PolycrisisPresentation src/map/geometry.ts @ 539bc8e (private), adapted for Loopweft: a link of
-// unknown sign (?) ends in an arrowhead, like +.
+// unknown sign (?) ends in a question mark in a ring, so it never reads as an increase.
 //
 // Pure geometry for the map: curved directed edges trimmed to node rims,
-// with "+" arrowheads and "−" bar ends. No DOM, so it is unit-testable.
+// with "+" arrowheads, "−" bar ends and "?" rings. No DOM, so it is unit-testable.
 
 export interface Pt {
   x: number;
@@ -12,8 +12,10 @@ export interface Pt {
 export interface EdgeGeometry {
   /** Path data for the visible line (start rim → arrowhead base). */
   d: string;
-  /** Path data for the end marker: a triangle (+) or a bar (−). */
+  /** Path data for the end marker: a triangle (+), a bar (−), or a ring with a question mark (?), to be outlined. */
   head: string;
+  /** The centre of the ring that ends a link of unknown sign; its radius is `RING_R`. */
+  ring?: Pt;
   /** Point halfway along the visible line, for callouts. */
   mid: Pt;
   /** Approximate visible line length in world units. */
@@ -29,6 +31,7 @@ export const HEAD_LEN = 10;
 export const HEAD_HALF_WIDTH = 5;
 export const BAR_HALF_WIDTH = 7;
 export const BAR_THICKNESS = 2.8;
+export const RING_R = 9;
 
 const sub = (a: Pt, b: Pt): Pt => ({ x: a.x - b.x, y: a.y - b.y });
 const add = (a: Pt, b: Pt): Pt => ({ x: a.x + b.x, y: a.y + b.y });
@@ -40,6 +43,21 @@ const unit = (a: Pt): Pt => {
 };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const fmtPt = (p: Pt) => `${r2(p.x)} ${r2(p.y)}`;
+
+/**
+ * The mark of an unknown sign as path data: a ring of radius `r` with an upright question mark inside. It is
+ * drawn as an outline (a stroke of about a fifth of the radius, with round ends), filled with the background.
+ */
+export function unknownMark(at: Pt, r: number): string {
+  const k = r / RING_R;
+  const p = (x: number, y: number) => fmtPt({ x: at.x + x * k, y: at.y + y * k });
+  const arc = `A${r2(r)} ${r2(r)} 0 1 1 `;
+  const ring = `M${p(-RING_R, 0)}${arc}${p(RING_R, 0)}${arc}${p(-RING_R, 0)}Z`;
+  const hook = `M${p(-3, -2.2)}C${p(-3, -6.2)} ${p(3.2, -6.2)} ${p(3.2, -2.4)}C${p(3.2, 0)} ${p(0, 0)} ${p(0, 2.2)}`;
+  // The dot is a stub so short that its round ends make it one: a tiny circle's outline can leave a hole.
+  const dot = `M${p(-0.05, 5.2)}H${r2(at.x + 0.05 * k)}`;
+  return ring + hook + dot;
+}
 
 /** Point on a quadratic Bézier. */
 export function quad(p0: Pt, c: Pt, p2: Pt, t: number): Pt {
@@ -116,7 +134,7 @@ export function curveGeometry(
   const tStart = tAtDistance(a, c, b, a, ra + EDGE_GAP, 0, 1);
   const tTip = tAtDistance(a, c, b, b, rb + EDGE_GAP, 1, 0);
   const tip = quad(a, c, b, tTip);
-  const backoff = polarity === '-' ? BAR_THICKNESS / 2 : HEAD_LEN;
+  const backoff = polarity === '-' ? BAR_THICKNESS / 2 : polarity === '?' ? 2 * RING_R : HEAD_LEN;
   const tBase = tAtDistance(a, c, b, b, rb + EDGE_GAP + backoff, 1, 0);
 
   const [p0, cc, p1] = quadSegment(a, c, b, Math.min(tStart, tBase), tBase);
@@ -124,7 +142,11 @@ export function curveGeometry(
   const perp = { x: -dir.y, y: dir.x };
 
   let head: string;
-  if (polarity !== '-') {
+  let ring: Pt | undefined;
+  if (polarity === '?') {
+    ring = sub(tip, mul(dir, RING_R));
+    head = unknownMark(ring, RING_R);
+  } else if (polarity === '+') {
     const base = sub(tip, mul(dir, HEAD_LEN));
     const l = add(base, mul(perp, HEAD_HALF_WIDTH));
     const r = sub(base, mul(perp, HEAD_HALF_WIDTH));
@@ -144,6 +166,7 @@ export function curveGeometry(
   return {
     d: `M${fmtPt(p0)}Q${fmtPt(cc)} ${fmtPt(p1)}`,
     head,
+    ...(ring ? { ring } : {}),
     mid: quad(p0, cc, p1, 0.5),
     length: quadLength(p0, cc, p1),
     p0,

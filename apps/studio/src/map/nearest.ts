@@ -108,13 +108,14 @@ export function nearestOtherLink(
 
 /**
  * True when a click at `at` on `head`'s arrowhead flips that link's sign: when the pointer is at least as near
- * the arrowhead (the link's end) as it is to the line of `rival`, the nearest other link under it (if any).
+ * the arrowhead (the link's end, or the ring of an unknown sign) as it is to the line of `rival`, the nearest other link under it (if any).
  */
 export function arrowheadTakesClick(
   at: Pt,
-  head: Curve | undefined,
+  head: (Curve & { ring?: Pt }) | undefined,
   rival: { distance: number } | null,
 ): boolean {
   if (!head || !rival) return true;
-  return Math.hypot(at.x - head.p1.x, at.y - head.p1.y) <= rival.distance;
+  const end = head.ring ?? head.p1;
+  return Math.hypot(at.x - end.x, at.y - end.y) <= rival.distance;
 }

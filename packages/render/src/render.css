@@ -125,6 +125,14 @@
   fill: var(--c);
 }
 
+/* An unknown sign: a question mark in a ring, outlined, never a solid arrowhead. */
+.lw-stage .edge-head.unknown {
+  fill: var(--lw-ink);
+  stroke: var(--c);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
 .lw-stage .edge.active {
   filter: drop-shadow(0 0 5px var(--c));
 }
@@ -682,6 +690,13 @@
 .lw-stage .lg-line {
   stroke: var(--lw-legend-ink);
   stroke-width: 2.6;
+}
+
+.lw-stage .lg-link.unknown .lg-head {
+  fill: none;
+  stroke: var(--lw-legend-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
 
 .lw-stage .lg-link.conditional .lg-line {

@@ -23,6 +23,7 @@ import {
   placeLoopNames,
   project,
   quad,
+  RING_R,
   wholeMapCamera,
   zoomFloor,
 } from '../src/index.ts';
@@ -51,12 +52,19 @@ describe('link geometry', () => {
     expect(Math.abs(Math.hypot(Number(tip[1]) - b.x, Number(tip[2]) - b.y) - 19)).toBeLessThan(1);
   });
 
-  it('ends a + link in an arrowhead, a − link in a bar, and a ? link in an arrowhead', () => {
+  it('ends a + link in an arrowhead, a − link in a bar, and a ? link in a ring of its own', () => {
     const a = { x: 0, y: 0 };
     const b = { x: 300, y: 0 };
     expect(edgeGeometry(a, 11, b, 11, 0.12, '+').head.match(/L/g)).toHaveLength(2);
     expect(edgeGeometry(a, 11, b, 11, 0.12, '-').head.match(/L/g)).toHaveLength(3);
-    expect(edgeGeometry(a, 11, b, 11, 0.12, '?').head).toBe(edgeGeometry(a, 11, b, 11, 0.12, '+').head);
+    // A ring with a question mark: no straight edge, so nothing of an arrowhead or a bar. It touches the rim gap,
+    // and the line stops where it begins.
+    const unknown = edgeGeometry(a, 11, b, 11, 0.12, '?');
+    expect(unknown.head).not.toContain('L');
+    const ring = unknown.ring as Pt;
+    expect(Math.abs(dist(ring, b) - (11 + 4 + RING_R))).toBeLessThan(0.5);
+    expect(Math.abs(dist(ring, unknown.p1) - RING_R)).toBeLessThan(0.5);
+    expect(edgeGeometry(a, 11, b, 11, 0.12, '+').ring).toBeUndefined();
   });
 
   it('bows the two directions of a feedback pair apart', () => {
@@ -270,12 +278,12 @@ describe('marks that keep clear of each other', () => {
     expect(badgeOffset(graph, 'a')).toEqual({ x: 17, y: 17 });
   });
 
-  it('keeps a badge off the whole painted marker of a link arriving at a shallow angle, bar or triangle', () => {
+  it('keeps a badge off the whole painted marker of a link arriving at a shallow angle, whatever its sign', () => {
     // C→A arrives just above A's right: the line's centre passes the upper right corner with room to spare, but
     // a bar is 14 units wide, and its end reaches into the badge there.
     const A = { x: 0, y: 0, r: 11 };
     const C = { x: 200, y: -35, r: 11 };
-    for (const sign of ['-', '+'] as const) {
+    for (const sign of ['-', '+', '?'] as const) {
       const geom = edgeGeometry(C, C.r, A, A.r, 0, sign);
       const withHead = {
         nodes: new Map([
@@ -293,7 +301,7 @@ describe('marks that keep clear of each other', () => {
         `${sign}: badge on the marker`,
       ).toBeGreaterThanOrEqual(BADGE_R);
       // The same corner when the graph has only the curve and the sign, not the marker's path.
-      const { head: _, ...curve } = geom;
+      const { head: _, ring: __, ...curve } = geom;
       const withSign = {
         ...withHead,
         edges: new Map([['ca', { source: { id: 'c' }, target: { id: 'a' }, sign, geom: curve }]]),

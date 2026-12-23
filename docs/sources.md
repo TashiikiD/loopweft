@@ -80,7 +80,7 @@ A citation on a variable, link or loop names a source and may add:
 
 | Field | Meaning |
 |---|---|
-| `pages` | Pages or another locator: `7`, `11–12`, `e11`, `S4`. Kept exactly as written. |
+| `pages` | Pages or another locator: `7`, `11–12`, `e11`, `S4`, `Abstract`. Kept exactly as written; shown with p. or pp. when it is made of page numbers. |
 | `strength` | How strongly the source supports this element, in your judgement: `strong`, `moderate` or `weak`. Left out, it is unrated; Loopweft never rates evidence. |
 | `note` | A figure, table or short quotation: `Fig. 6c`. |
 

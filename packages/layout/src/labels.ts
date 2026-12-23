@@ -6,14 +6,22 @@
 // eight spots around its node and keeps the one that collides least with
 // lit links, nodes, earlier labels and reserved regions (captions, minimap).
 import { type Camera, project, STAGE } from './camera.ts';
-import { BAR_HALF_WIDTH, BAR_THICKNESS, HEAD_HALF_WIDTH, HEAD_LEN, type Pt, quad } from './geometry.ts';
+import {
+  BAR_HALF_WIDTH,
+  BAR_THICKNESS,
+  HEAD_HALF_WIDTH,
+  HEAD_LEN,
+  type Pt,
+  quad,
+  RING_R,
+} from './geometry.ts';
 
 /** What placement needs to know about the map: variable positions and radii, and link curves. */
 export interface LabelGraph {
   nodes: ReadonlyMap<string, { x: number; y: number; r: number }>;
   /**
    * Link curves, with their ends' ids where known (a ▲/▼ badge keeps clear of its variable's own links), and
-   * the end marker as drawn (`head`, the triangle or bar's path) or the sign it is drawn for.
+   * the end marker as drawn (`head`, the triangle or bar's path, or `ring`, the unknown sign's centre) or the sign it is drawn for.
    */
   edges: ReadonlyMap<
     string,
@@ -21,7 +29,7 @@ export interface LabelGraph {
       source?: { id: string };
       target?: { id: string };
       sign?: '+' | '-' | '?';
-      geom: { p0: Pt; c: Pt; p1: Pt; head?: string };
+      geom: { p0: Pt; c: Pt; p1: Pt; head?: string; ring?: Pt };
     }
   >;
 }
@@ -196,15 +204,29 @@ const CORNERS = [
   [-1, 1],
 ] as const;
 
+/** A ring as a polygon just outside it, for `arrivingMarks`. */
+const ringOutline = (centre: Pt): Pt[] => {
+  const sides = 16;
+  const r = RING_R / Math.cos(Math.PI / sides);
+  return Array.from({ length: sides }, (_, i) => ({
+    x: centre.x + r * Math.cos((2 * Math.PI * i) / sides),
+    y: centre.y + r * Math.sin((2 * Math.PI * i) / sides),
+  }));
+};
+
 /**
- * The end markers arriving at a variable, as drawn: each link's triangle (+, ?) or bar (−), as a polygon in map
- * units. Read from the marker's path where the graph has it; otherwise rebuilt from the line's end, and with no
- * sign known, both shapes.
+ * The end markers arriving at a variable, as drawn: each link's triangle (+), bar (−) or ring (?), as a polygon in
+ * map units. Read from the marker's path where the graph has it; otherwise rebuilt from the line's end, and with no
+ * sign known, every shape.
  */
 export function arrivingMarks(graph: LabelGraph, id: string): Pt[][] {
   const marks: Pt[][] = [];
   for (const e of graph.edges.values()) {
     if (e.target?.id !== id) continue;
+    if (e.geom.ring) {
+      marks.push(ringOutline(e.geom.ring));
+      continue;
+    }
     const drawn = e.geom.head?.match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/g)?.map(Number);
     if (drawn && drawn.length >= 6 && drawn.length % 2 === 0) {
       const poly: Pt[] = [];
@@ -213,7 +235,7 @@ export function arrivingMarks(graph: LabelGraph, id: string): Pt[][] {
       marks.push(poly);
       continue;
     }
-    // The line stops at a triangle's base and at a bar's middle (edgeGeometry), in the line's last direction.
+    // The line stops at a triangle's base, a bar's middle and a ring's rim (edgeGeometry), in the line's last direction.
     const { c, p1 } = e.geom;
     const l = Math.hypot(p1.x - c.x, p1.y - c.y) || 1;
     const dir = { x: (p1.x - c.x) / l, y: (p1.y - c.y) / l };
@@ -222,7 +244,9 @@ export function arrivingMarks(graph: LabelGraph, id: string): Pt[][] {
       x: p1.x + dir.x * along + perp.x * across,
       y: p1.y + dir.y * along + perp.y * across,
     });
-    if (e.sign !== '-') marks.push([at(HEAD_LEN, 0), at(0, HEAD_HALF_WIDTH), at(0, -HEAD_HALF_WIDTH)]);
+    if (e.sign !== '+' && e.sign !== '-') marks.push(ringOutline(at(RING_R, 0)));
+    if (e.sign !== '-' && e.sign !== '?')
+      marks.push([at(HEAD_LEN, 0), at(0, HEAD_HALF_WIDTH), at(0, -HEAD_HALF_WIDTH)]);
     if (e.sign !== '+' && e.sign !== '?') {
       const h = BAR_THICKNESS / 2;
       marks.push([

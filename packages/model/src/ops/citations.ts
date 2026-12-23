@@ -4,6 +4,7 @@
 import type { z } from 'zod';
 import type { CitableKind } from '../evidence.ts';
 import { type Citation, CitationSchema, type Project } from '../schema.ts';
+import { locatorText } from '../text/locator.ts';
 import { resolveSource } from './sources.ts';
 import {
   ensureValid,
@@ -55,8 +56,7 @@ const citationsIn = (project: Project, at: Citable): Citation[] =>
   (project[LIST[at.kind]][at.index] as { citations: Citation[] }).citations;
 
 /** " p. 4", " pp. 4–5": a locator after a source's id in a message. */
-const pagesText = (pages: string | undefined) =>
-  pages === undefined ? '' : ` ${/[–—,-]/.test(pages) ? 'pp.' : 'p.'} ${pages}`;
+const pagesText = (pages: string | undefined) => (pages === undefined ? '' : ` ${locatorText(pages)}`);
 
 /** The citation of a source on an element, by its pages when the element cites the source more than once. */
 export function findCitation(project: Project, ref: string, source: string, pages?: string): number {

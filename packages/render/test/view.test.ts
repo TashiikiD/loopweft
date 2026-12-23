@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { arrivingMarks, BADGE_R, badgeOffset, distanceToPolygon } from '@loopweft/layout';
 import { ManualClock, Motion } from '@loopweft/motion';
 import { describe, expect, it } from 'vitest';
-import { MapView, StoryView, schedule, storyPositions } from '../src/index.ts';
+import { citationLine, MapView, StoryView, schedule, storyPositions } from '../src/index.ts';
 import { example, stepAt } from './helpers.ts';
 
 const project = example();
@@ -468,6 +468,31 @@ describe('the story view', () => {
     }
   });
 
+  it('marks an unknown sign with its own ring on the map and in the legend, never the arrowhead of +', () => {
+    const unsettled = structuredClone(project);
+    const link = unsettled.links.find((l) => l.sign === '+');
+    if (!link) throw new Error('no + link');
+    const legendOf = (p: typeof project) => {
+      const host = document.createElement('div');
+      const story = new StoryView(host, { project: p, motion: new Motion(new ManualClock()) });
+      story.overlays.apply([{ type: 'legend' }], { number: 1, title: 'Test' }, 'instant');
+      const head = host.querySelector(`.edge[data-id="${link.id}"] .edge-head`);
+      return {
+        words: [...host.querySelectorAll('.legend .lg-item')].map((i) => i.textContent),
+        kind: head?.getAttribute('class'),
+        drawn: head?.getAttribute('d'),
+      };
+    };
+    const settled = legendOf(unsettled);
+    expect(settled.words).not.toContain('Not known');
+    link.sign = '?';
+    const shown = legendOf(unsettled);
+    expect(shown.words).toContain('Not known');
+    expect(shown.kind).toBe('edge-head unknown');
+    expect(shown.drawn).not.toBe(settled.drawn);
+    expect(shown.drawn).toContain('A9 9');
+  });
+
   it('stacks overlays in list order, under the caption', () => {
     const motion = new Motion(new ManualClock());
     const host = document.createElement('div');
@@ -484,6 +509,18 @@ describe('the story view', () => {
     const layers = [...host.querySelectorAll<HTMLElement>('.overlay-statement')];
     expect(layers.map((l) => l.textContent)).toEqual(['First', 'Second']);
     expect(layers.map((l) => Number(l.style.zIndex))).toEqual([2, 3]);
+  });
+
+  it('writes the pages cards cite: a range with pp., a section name without p.', () => {
+    const label = project.sources.find((s) => s.id === 'L')?.label;
+    const line = (...pages: string[]) =>
+      citationLine(
+        project,
+        pages.map((p) => ({ source: 'L', pages: p })),
+      );
+    expect(line('8')).toBe(`${label}, p. 8`);
+    expect(line('559–560', 'Abstract')).toBe(`${label}, pp. 559–560; ${label}, Abstract`);
+    expect(citationLine(project, [{ source: 'L' }])).toBe(label);
   });
 
   it('sets cards beside the map as a column, and above or below it as a compact grid', () => {

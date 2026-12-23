@@ -260,6 +260,13 @@ body {
   opacity: 0.85;
 }
 
+.lw-edge .head.unknown {
+  fill: var(--lw-ink);
+  stroke: var(--c);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
 .lw-edge.optional .line,
 .lw-edge.optional .head {
   opacity: 0.35;

@@ -10,6 +10,7 @@ import { listing } from './ops/support.ts';
 import { checkReferences } from './refs.ts';
 import { type Citation, LEVELS, type Project } from './schema.ts';
 import { atLeast, countKeyMarks, KEY_MARK, keyMarksNeeded, resolveLevels } from './story.ts';
+import { locatorText } from './text/locator.ts';
 import { normalizeToken } from './text/vocabulary.ts';
 
 type Path = (string | number)[];
@@ -46,7 +47,7 @@ export function checkEvidence(project: Project): Issue[] {
         warn(
           'duplicateCitation',
           [...path, i],
-          `${who} cites ${c.source}${c.pages ? ` p. ${c.pages}` : ''} twice.`,
+          `${who} cites ${c.source}${c.pages ? ` ${locatorText(c.pages)}` : ''} twice.`,
         );
       }
       seen.add(key);
