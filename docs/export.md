@@ -35,6 +35,10 @@ Both draw with the same page, so the Studio and the command line make the same p
   is the same file, byte for byte. Another computer, or another browser version, may smooth text or a glow a
   shade differently. The Studio and the command line on one computer can differ by one level (of 255) in a few
   pixels: the graphics card draws them, and remembers what it drew before.
+- **A browser's first drawing is never kept.** Chrome's graphics process, just started, now and then draws its
+  first picture with the edges of a few small shapes smoothed slightly differently, and is right from the second
+  on (seen on GitHub's Macs). So before its first picture or frame, an export draws it until two in a row agree,
+  and throws those away. This goes for pictures, slides, video and GIF alike.
 - **Pictures match what the audience window shows.** A test checks the example's steps against the audience
   window at the same steps. The browser lays text out within a pixel of the window, never further. Every box
   (a card, a caption, a label) is drawn at the size the window gives it.
@@ -332,7 +336,8 @@ loopweft export talk.loopweft --gif --from S04.2a --to S04.2d --hold 1
 - **Past 20 MB, the export warns**: many apps, chats and email services refuse a GIF that large, or play it
   slowly. The GIF is still made; fewer steps make a smaller one.
 - GIF counts time in hundredths of a second: each frame lasts 6 or 7 hundredths so that the whole lasts exactly
-  as long as the video would. The same project gives the same file, byte for byte, on the same computer.
+  as long as the video would. The same project gives the same file, byte for byte, on the same computer and
+  browser, as for the pictures.
 - Written to `<project>-<scene>.gif` or `<project>-<step>-to-<step>.gif`. Loopweft writes it with gifenc
   (MIT), with no date in it.
 

@@ -96,6 +96,7 @@ export async function drawFrame(
   const img = doc.createElement('img');
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await img.decode();
+  settle(doc, () => pixelsOf(img));
   const canvas = doc.createElement('canvas');
   canvas.width = img.naturalWidth;
   canvas.height = img.naturalHeight;
@@ -106,6 +107,42 @@ export async function drawFrame(
   if (!context) throw new Error('This browser gives no canvas to draw on.');
   context.drawImage(img, 0, 0);
   return canvas;
+}
+
+/** The pages whose browser has drawn the same picture twice in a row. */
+const settled = new WeakSet<object>();
+
+/** How many times a page's first picture is drawn at most, for two in a row to agree. */
+export const SETTLE_DRAWS = 6;
+
+/**
+ * Draws a page's first picture (`draw`, which hands back its pixels) until two in a row agree, and throws them
+ * away; does nothing once a page has. The first thing Chrome's graphics process draws after it starts can come
+ * out with the edges of small shapes smoothed a little differently (up to 30 levels of 255, at the minimap's
+ * dots), and is right from the second on, whatever is drawn next: seen on GitHub's Macs and, with the drawing
+ * engine Chrome uses on Apple's own chips (Skia Graphite) switched on, in 3 to 10 of 100 cold starts on Windows.
+ * Kept, it would make two exports of the same project differ.
+ */
+export function settle(page: object, draw: () => Uint32Array): void {
+  if (settled.has(page)) return;
+  let before = draw();
+  for (let n = 1; n < SETTLE_DRAWS; n++) {
+    const now = draw();
+    if (now.length === before.length && now.every((pixel, i) => pixel === before[i])) break;
+    before = now;
+  }
+  settled.add(page);
+}
+
+/** An image's pixels, drawn afresh on a canvas as a frame is. */
+function pixelsOf(img: HTMLImageElement): Uint32Array {
+  const canvas = img.ownerDocument.createElement('canvas');
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('This browser gives no canvas to draw on.');
+  context.drawImage(img, 0, 0);
+  return new Uint32Array(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
 }
 
 /** A canvas's pixels as an image file: PNG, or JPEG at `quality` (0 to 1). */
