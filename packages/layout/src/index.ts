@@ -51,6 +51,8 @@ export {
   edgeGeometry,
   HEAD_LEN,
   type Pt,
+  QUESTION_DOT_Y,
+  QUESTION_HOOK,
   quad,
   quadLength,
   quadSegment,

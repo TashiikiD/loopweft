@@ -7,6 +7,8 @@
 // Every pow() here takes a clamped base: a slightly negative one gives an invalid pixel, which the glow would
 // spread into a black flash.
 
+import { QUESTION_DOT_Y, QUESTION_HOOK, RING_R } from '@loopweft/layout';
+
 /** Reads a link's state (see LINK_TEXELS in scene.ts) and bends its thread. */
 const LINK = /* glsl */ `
 precision highp float;
@@ -105,7 +107,7 @@ void main() {
   colour = vec4(max(col, 0.) * body * vGain, 1.);
 }`;
 
-/** A link's end: an arrowhead (+ and ?) or a bar (−). `uIsBar` says which this mesh draws. */
+/** A link's end: an arrowhead (+) or a bar (−). `uIsBar` says which this mesh draws. */
 export const TIP_VS = /* glsl */ `${LINK}
 ${FOG}
 uniform float uFocus, uIsBar;
@@ -138,6 +140,55 @@ void main() {
   vec3 n = normalize(vN), v = normalize(-vP), deep = vBase * vBase;
   float key = pow(max(dot(n, normalize(vec3(-.35, .8, .5))), 0.), 1.6), rim = pow(max(0., 1. - abs(dot(n, v))), 2.);
   colour = vec4((deep * (.55 + .6 * key) + vBase * (.25 + .3 * rim)) * vGain, 1.);
+}`;
+
+/**
+ * The end of a link of unknown sign: the flat map's question mark in a ring (geometry.ts), in units of the ring's
+ * radius. It faces the camera, so the question mark is always upright.
+ */
+export const RING_VS = /* glsl */ `${LINK}
+${FOG}
+uniform float uFocus;
+out vec2 vAt;
+flat out vec3 vBase;
+flat out float vGain;
+void main() {
+  vec4 l0 = link(0), l1 = link(1), l2 = link(2), l3 = link(3), l5 = link(5), l6 = link(6), l7 = link(7);
+  if (l6.w < 1.5 || l5.w * l1.w <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  // The thread ends at the ring's rim, as seen from the camera.
+  vec4 p = viewMatrix * vec4(l2.xyz, 1.);
+  vec2 d = (viewMatrix * vec4(along(l0.xyz, l1.xyz, l2.xyz, 1.), 0.)).xy;
+  p.xy += (length(d) > 1e-6 ? normalize(d) : vec2(0.)) * l7.y + position.xy * l7.x;
+  vAt = position.xy; vBase = l3.rgb; vGain = l1.w * l5.w * l7.z * fog(-p.z, uFocus);
+  gl_Position = projectionMatrix * p;
+}`;
+
+// The question mark's curves as short straight pieces, y upwards.
+const PIECES = QUESTION_HOOK.flatMap(([ax, ay, bx, by, cx, cy, dx, dy], k) =>
+  Array.from({ length: 9 }, (_, i) => {
+    const t = i / 8;
+    const u = 1 - t;
+    const on = (a: number, b: number, c: number, d: number) =>
+      ((u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t ** 3 * d) / RING_R).toFixed(4);
+    return `vec2(${on(ax, bx, cx, dx)}, ${on(-ay, -by, -cy, -dy)})`;
+  }).slice(k === 0 ? 0 : 1),
+);
+
+export const RING_FS = /* glsl */ `
+precision highp float;
+in vec2 vAt;
+flat in vec3 vBase;
+flat in float vGain;
+out vec4 colour;
+const vec2 HOOK[${PIECES.length}] = vec2[](${PIECES.join(', ')});
+float piece(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0., 1.)); }
+void main() {
+  float away = min(abs(length(vAt) - 1.), length(vAt - vec2(0., ${(-QUESTION_DOT_Y / RING_R).toFixed(4)})));
+  for (int i = 1; i < ${PIECES.length}; i++) away = min(away, piece(vAt, HOOK[i - 1], HOOK[i]));
+  // The line is a tenth of the radius each way, and never thinner than a pixel.
+  float px = fwidth(vAt.x) + fwidth(vAt.y), wide = max(.1, .25 * px);
+  float on = smoothstep(wide + .25 * px, wide - .25 * px, away);
+  colour = vec4((vBase * vBase * .85 + vBase * .35) * on * vGain, 1.);
 }`;
 
 export const NODE_VS = /* glsl */ `

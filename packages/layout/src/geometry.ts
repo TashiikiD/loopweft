@@ -32,6 +32,12 @@ export const HEAD_HALF_WIDTH = 5;
 export const BAR_HALF_WIDTH = 7;
 export const BAR_THICKNESS = 2.8;
 export const RING_R = 9;
+/** The question mark in the ring, from its centre, for a ring of radius `RING_R`: two cubic curves and a dot. */
+export const QUESTION_HOOK = [
+  [-3, -2.2, -3, -6.2, 3.2, -6.2, 3.2, -2.4],
+  [3.2, -2.4, 3.2, 0, 0, 0, 0, 2.2],
+] as const;
+export const QUESTION_DOT_Y = 5.2;
 
 const sub = (a: Pt, b: Pt): Pt => ({ x: a.x - b.x, y: a.y - b.y });
 const add = (a: Pt, b: Pt): Pt => ({ x: a.x + b.x, y: a.y + b.y });
@@ -53,9 +59,13 @@ export function unknownMark(at: Pt, r: number): string {
   const p = (x: number, y: number) => fmtPt({ x: at.x + x * k, y: at.y + y * k });
   const arc = `A${r2(r)} ${r2(r)} 0 1 1 `;
   const ring = `M${p(-RING_R, 0)}${arc}${p(RING_R, 0)}${arc}${p(-RING_R, 0)}Z`;
-  const hook = `M${p(-3, -2.2)}C${p(-3, -6.2)} ${p(3.2, -6.2)} ${p(3.2, -2.4)}C${p(3.2, 0)} ${p(0, 0)} ${p(0, 2.2)}`;
+  const [[x, y]] = QUESTION_HOOK;
+  const curves = QUESTION_HOOK.map(
+    ([, , ax, ay, bx, by, cx, cy]) => `C${p(ax, ay)} ${p(bx, by)} ${p(cx, cy)}`,
+  );
+  const hook = `M${p(x, y)}${curves.join('')}`;
   // The dot is a stub so short that its round ends make it one: a tiny circle's outline can leave a hole.
-  const dot = `M${p(-0.05, 5.2)}H${r2(at.x + 0.05 * k)}`;
+  const dot = `M${p(-0.05, QUESTION_DOT_Y)}H${r2(at.x + 0.05 * k)}`;
   return ring + hook + dot;
 }
 

@@ -43,6 +43,8 @@ moves when), `ambientWalker` and the label placement. The cinematic map adds onl
   towards what is moving and drifts slowly. With no subject it faces the map squarely.
 - **Because of that, background variables are not where the flat map shows them.** The subject stays within a
   few dozen pixels.
+- **Links end as on the flat map:** an arrowhead (+), a bar (−), or a question mark in a ring where the sign is not
+  known, which always faces the camera.
 - Threads are bundles of strands, thinner when many links are lit. The number of strands means nothing.
 - **On a crowded step the light is shared out.** Threads add their light up, so with more than 36 lit, or more than
   12 meeting at one variable, each is dimmed by the same amount. One lit thread is never brighter than another for

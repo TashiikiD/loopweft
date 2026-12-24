@@ -58,6 +58,8 @@ import {
   LIGHT_VS,
   NODE_FS,
   NODE_VS,
+  RING_FS,
+  RING_VS,
   SCREEN_VS,
   THREAD_FS,
   THREAD_VS,
@@ -70,8 +72,8 @@ import {
  * A link's state, eight texels of four numbers, as the shaders read it:
  *   0 its start (x, y, z), its length       4 how lit (0–1), its thread's radius, a strand's half width, dashed (0–1)
  *   1 its bend (x, y, z), its light         5 its pulse's place (0–1), the pulse's light, dotted (0/1), its end's light
- *   2 its end (x, y, z), how far it drew    6 the pulse's colour, which end it has (0 arrowhead, 1 bar)
- *   3 its colour, its light before drawing  7 its end marker's size and tip offset, the marker's gain, unused
+ *   2 its end (x, y, z), how far it drew    6 the pulse's colour, which end it has (0 arrowhead, 1 bar, 2 ring)
+ *   3 its colour, its light before drawing  7 its end marker's size and offset, the marker's gain, unused
  */
 export const LINK_TEXELS = 8;
 export const LINK_FLOATS = LINK_TEXELS * 4;
@@ -318,12 +320,14 @@ export class CinematicScene implements Drawing {
     this.#add(threads);
     this.weave([]);
 
-    // Arrowheads and bars, as large as the flat map's (geometry.ts), one of each for every link.
+    // Arrowheads, bars and rings, as large as the flat map's (geometry.ts), one of each for every link.
     const cone = new ConeGeometry(0.5, 1, 24).translate(0, -0.5, 0);
     const bar = new BoxGeometry(1.4, 0.3, 0.3);
-    for (const [shape, isBar] of [
-      [cone, 0],
-      [bar, 1],
+    const ring = new PlaneGeometry(2.6, 2.6);
+    for (const [shape, isBar, vertexShader, fragmentShader] of [
+      [cone, 0, TIP_VS, TIP_FS],
+      [bar, 1, TIP_VS, TIP_FS],
+      [ring, 0, RING_VS, RING_FS],
     ] as const) {
       const g = new InstancedBufferGeometry();
       g.setIndex(shape.getIndex());
@@ -342,8 +346,8 @@ export class CinematicScene implements Drawing {
         material({
           ...additive,
           uniforms: { ...u, uIsBar: { value: isBar } },
-          vertexShader: TIP_VS,
-          fragmentShader: TIP_FS,
+          vertexShader,
+          fragmentShader,
         }),
       );
       this.#add(tips);

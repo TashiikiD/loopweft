@@ -22,6 +22,7 @@ import {
   loopNameBox,
   placeLabels,
   placeLoopNames,
+  RING_R,
   STAGE,
   wholeMapCamera,
 } from '@loopweft/layout';
@@ -933,6 +934,14 @@ export class CinematicMap implements StoryMap {
       const colour = this.#colours.get(e.colour) as Vec3;
       const share = light * (web + (exposure - web) * l.lit);
       const big = 1 + 0.55 * l.lit * Math.min(1.35, detail);
+      // The end its sign gives it: an arrowhead (0), a bar (1), or, when the sign is unknown, a ring (2). The ring
+      // keeps its size: a larger one would cover the end of its own thread.
+      const [end, size, offset] =
+        e.sign === '+'
+          ? [0, HEAD_LEN * big, HEAD_LEN]
+          : e.sign === '-'
+            ? [1, HEAD_LEN * big, 0]
+            : [2, RING_R, RING_R];
       this.#linkData.set(
         [
           ...[...p0, e.geom.length / UNIT],
@@ -941,8 +950,8 @@ export class CinematicMap implements StoryMap {
           ...[...colour, l.before * light * web],
           ...[l.lit, 0.036 * detail, (l.width * detail) / UNIT, l.dash],
           ...[l.pulse, l.wave * light * 1.25, e.style === 'dotted' ? 1 : 0, l.tip],
-          ...[...l.tone, e.sign === '-' ? 1 : 0],
-          ...[(HEAD_LEN * big) / UNIT, e.sign === '-' ? 0 : HEAD_LEN / UNIT, 1 + 1.3 * l.lit, 0],
+          ...[...l.tone, end],
+          ...[size / UNIT, offset / UNIT, 1 + 1.3 * l.lit, 0],
         ],
         i * LINK_FLOATS,
       );

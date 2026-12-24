@@ -778,7 +778,7 @@ With `--json`:
   "file": "pop.loopweft",
   "out": "pop.html",
   "format": "html",
-  "bytes": 1270288,
+  "bytes": 1270366,
   "notes": true,
   "mapStyle": "flat",
   "images": [

@@ -146,6 +146,7 @@ describe('the cinematic map view', () => {
       const { story, view, moment } = stage(project);
       const nodes = [...view.graph.nodes.keys()];
       const links = [...view.graph.edges.values()];
+      let rings = 0;
       for (const { scene, step, key } of steps) {
         story.show(scene, step, 'instant');
         const r = resolveMap(project, view.graph, project.story.scenes[scene]?.steps[step]?.map);
@@ -159,13 +160,16 @@ describe('the cinematic map view', () => {
           const shown = seen(r.edgeLevel.get(e.id));
           expect((l[7] as number) > 0, `${key} ${e.id}`).toBe(shown);
           if (!shown) return;
-          // Drawn to its end, with the end its sign gives it: a bar for −, an arrowhead otherwise.
+          // Drawn to its end, with the end its sign gives it: an arrowhead for +, a bar for −, a ring for ?.
           expect([l[11], l[23]], `${key} ${e.id}`).toEqual([1, 1]);
-          expect(l[27], `${key} ${e.id}`).toBe(e.sign === '-' ? 1 : 0);
+          expect(l[27], `${key} ${e.id}`).toBe({ '+': 0, '-': 1, '?': 2 }[e.sign]);
+          if (e.sign === '?') rings += 1;
         });
         expect(view.current?.labels, key).toEqual(r.labels);
         expect(view.current?.trends, key).toEqual(r.trends);
       }
+      // The one example with a link of unknown sign shows it.
+      expect(rings > 0).toBe(name === 'amazon-rainfall');
       story.dispose();
     },
   );
