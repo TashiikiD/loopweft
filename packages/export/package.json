@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Every export but the one-file HTML: pictures (PNG, SVG), the PDFs, and video, drawn by the browser frame by frame, the same in the Studio and on the command line.",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.0",

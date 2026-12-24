@@ -4,7 +4,9 @@ Guidance for AI agents (and humans) working in this repository.
 
 ## What this is
 
-Loopweft is an open-source (MIT) studio for beautiful, animated causal systems maps. People draw a causal
+Loopweft is a source-available studio for beautiful, animated causal systems maps: free for noncommercial use
+(PolyForm Noncommercial 1.0.0) and for talks, with a paid licence for businesses (see [README.md](README.md#licence)).
+Never call it open source. People draw a causal
 map, cite its evidence, author an animated story step by step, present it and share it as one HTML file.
 It grew out of a cinematic polycrisis presentation; [`examples/polycrisis.loopweft`](examples/polycrisis.loopweft)
 is that map and story, converted and cleaned up.
@@ -26,7 +28,8 @@ reviews before the next one starts. The file format is specified in [docs/format
 - **Nothing personal in the repository.** It is public: no real names, course details, local paths or
   personal email addresses in files or commits (commit with the GitHub noreply address). Words that must
   never appear in the example go in the git-ignored `.local.json` (`privateWords`), never in code.
-- **Permissive dependencies only**, development tools included: MIT, MIT-0, Apache-2.0, BSD-2-Clause,
+- **Permissive dependencies only** (they are what lets Loopweft be licensed to businesses too), development tools
+  included: MIT, MIT-0, Apache-2.0, BSD-2-Clause,
   BSD-3-Clause, ISC, 0BSD, BlueOak-1.0.0, Zlib, CC0-1.0; OFL-1.1 for fonts only. No MPL, LGPL or GPL. That is
   why Vite stays on 7: Vite 8 requires Lightning CSS (MPL-2.0). [`test/repo.test.ts`](test/repo.test.ts)
   checks every locked package.

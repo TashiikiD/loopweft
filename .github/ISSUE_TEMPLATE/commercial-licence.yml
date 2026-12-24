@@ -1,0 +1,28 @@
+name: Commercial licence
+description: Ask for a licence to use Loopweft in a business, or whether you need one
+title: 'Commercial licence: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This request is public. Please leave out anything confidential, such as email addresses, phone numbers and client names.
+  - type: input
+    id: who
+    attributes:
+      label: Your business or organization
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What you would like to use Loopweft for
+    validations:
+      required: true
+  - type: input
+    id: people
+    attributes:
+      label: About how many people would use it
+  - type: textarea
+    id: questions
+    attributes:
+      label: Questions

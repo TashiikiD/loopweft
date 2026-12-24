@@ -12,8 +12,10 @@ presenter console or share it as one HTML file. Loopweft runs in Chrome or Edge 
 Windows and Mac apps. A documented command-line tool lets AI agents build and edit maps for anyone who wants
 that; the app itself stays human-first, with no AI built in.
 
-Loopweft is open source under the [MIT licence](LICENSE). It keeps everything in local files: no accounts,
-no server, no telemetry.
+Loopweft is free for personal, educational and other noncommercial use, and for talks, paid or not. Businesses need a
+licence. The source is public. See [Licence](#licence).
+
+It keeps everything in local files: no accounts, no server, no telemetry.
 
 ## Status
 
@@ -112,3 +114,14 @@ npm run verify
 
 `npm run verify` runs the typecheck, Biome and the tests; it is the gate every change must pass. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and [AGENTS.md](AGENTS.md) for the conventions.
+
+## Licence
+
+| Use | |
+|---|---|
+| Personal use, study, teaching, universities, charities, government and other noncommercial use | Free, under the [PolyForm Noncommercial License 1.0.0](LICENSE) |
+| Talks, lectures, classes and workshops, paid or not; opening and sharing exported files | Free, under the [extra permissions](PERMISSIONS.md) |
+| Business use, including work for a paying client | [Needs a paid licence](COMMERCIAL.md) |
+
+The example maps, the documentation and the film are under [CC BY-NC 4.0](LICENSE-CONTENT.md). Versions published under
+the MIT licence, up to December 2026, stay available under it.

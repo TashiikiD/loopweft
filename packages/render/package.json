@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Draws a project's map and plays its story: the drawable graph, map states, choreography, glyphs and themes, and the SVG map view with its overlays.",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "dependencies": {
     "@loopweft/layout": "*",
