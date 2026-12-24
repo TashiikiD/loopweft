@@ -86,3 +86,38 @@ links), the trap reference layer, the authoring rules, revision notes, node scal
 - The role with id `intervention` is named "Response", as in the talk's legend.
 - The two documented side-effects (`E128`, `E129`) are of an optional link type: hidden unless a step
   lists them, and left out of automatic loop counts.
+
+## `kelp-forest.loopweft`
+
+*When the stars died*: how the bull kelp forests of northern California became urchin barrens from 2013 on. A
+small map with a clear plot: 17 variables, 22 links, 2 named loops, 5 scenes and 16 steps, from four open-access
+studies.
+
+- **One link is conditional.** Whether warm water made sea star wasting disease worse is disputed: Harvell et al.
+  (2019) link the steepest losses with warm water; McPherson et al. (2021) cite evidence that the pathogen does not
+  depend on temperature; Rogers-Bennett and Catton (2019) say warm water did not start it but may have made it
+  worse. The link cites all three and is dashed.
+- The studies do not know whether losing the predators or a surge of urchin larvae did more. The map shows both.
+
+## `amazon-rainfall.loopweft`
+
+*The forest that makes its own rain*: how warming, drought, fire and clearing could push the Amazon past a tipping
+point, and what holds it back. A denser map with long names: 28 variables, 49 links, 3 named loops, 6 scenes and 18
+steps, from six studies, most of it from Flores et al. (2024).
+
+- **One link has no sign (`?`).** How the forest responds to more CO₂ is "still poorly understood" (Flores et al.,
+  2024, p. 559). `loopweft validate` warns about it, on purpose. It has a link type of its own, dotted and flagged,
+  because a presentation otherwise draws a `?` link with the same arrowhead as `+`.
+- The safe limits and thresholds in scene 3 are the ones Flores et al. suggest. They call them potential, and note
+  that most models find a collapse of the whole forest unlikely this century.
+- Brando et al. (2014) was read as an abstract only, and is cited only for what its abstract says.
+
+### Both of them
+
+- Qualitative maps: a link says which way an effect goes, never how large or how likely it is.
+- Every link cites a source. Its **Basis** field says whether the source describes the link (*Stated*) or the map
+  puts it together from what the source says (*Reading*).
+- Page numbers are given where the source has them and they were checked in it. Others name the section.
+- The loops are readings of the studies, not measured loops; each one's caution says so or says what is uncertain.
+- Both are laid out by hand. To play one on this machine, run `npm run player` and open
+  <http://localhost:5182/?map=kelp-forest> or <http://localhost:5182/?map=amazon-rainfall>.

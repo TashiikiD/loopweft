@@ -137,6 +137,7 @@ every section.
 | `base` | The look: `cinematic-dark` (the default), `light` or `high-contrast`. |
 | `palette` | The palette for categories that name no colour of their own: a preset (below) or one of `palettes`. Left out: `loopweft`. |
 | `palettes` | The project's own palettes, beside the presets (below). |
+| `mapStyle` | How the map is drawn when the story is shown: `flat` (the same as leaving it out) or `3d`, which only `cinematic-dark` has. Staging, never data: see [the 3D map](cinematic.md). Editing, SVG drawings and PDFs are always flat. |
 | `fonts` | `heading` and `body` font families, e.g. `Fraunces` and `Inter`. |
 
 A category without a `colour` takes the colour of its place in the category list from the palette, starting
@@ -473,6 +474,7 @@ The last finds **warnings**: the project is valid, but something should be looke
 | `duplicateLabel` | Two variables have the same name, so names cannot tell them apart. |
 | `duplicateCitation` | The same source and pages cited twice on one element. |
 | `duplicateLink` | Two links with the same ends and type. |
+| `mapStyleUnused` | `theme.mapStyle` asks for a 3D map on a stage that has none (only `cinematic-dark` has one), so the map shows flat. |
 | `selfLink` | A link from a variable to itself. |
 | `loopRevisits` | A named loop passes through a variable twice. |
 | `emptyScene` | A scene with no steps. |
@@ -616,3 +618,8 @@ item says when it was added and confirmed. Each can still change before version 
     with "00". Now a title scene takes no number and the first captioned scene is 01. The example's captions
     are unchanged (S01 is 01, S10 is 10). The numbers are worked out, never stored (item 9), and the
     presenter's console shows the same ones and jumps to them.
+25. **How the map is drawn is part of the theme** (`theme.mapStyle`, added in Phase 9): `flat`, which is what a
+    file without the field means, or `3d`. It belongs to the project, not to a step, so a talk looks the same in
+    the Studio, on the audience's screen and in the exports. A list of names, not a switch, so later styles can
+    join it. It is presentation only: both styles are drawn from the same resolved step, and no reader needs to
+    know the field to understand the map.

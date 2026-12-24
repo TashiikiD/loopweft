@@ -146,6 +146,14 @@
             "high-contrast"
           ]
         },
+        "mapStyle": {
+          "description": "How the map is drawn when the story is presented, or exported as HTML, PNG or video: `flat`, or `3d`, in three dimensions (on the cinematic-dark base only). Absent: flat. Depth is staging, never data.",
+          "type": "string",
+          "enum": [
+            "flat",
+            "3d"
+          ]
+        },
         "palette": {
           "description": "The palette for categories that name no colour of their own: a preset (loopweft, okabe-ito, tol-bright, tol-muted) or the id of one of `palettes`. Absent: loopweft.",
           "$ref": "#/$defs/Id"

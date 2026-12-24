@@ -36,7 +36,7 @@ run can be repeated byte for byte).
 | `info <file>` | Counts, types, named loops, theme, layout and warnings |
 | `validate <file>` | Errors (exit 1) and warnings |
 | `meta <file> [--title] [--description] [--author] [--course] [--clear <fields…>]` | Shows what the project says about itself, or changes it |
-| `theme <file> [--base cinematic-dark\|light\|high-contrast] [--palette <id>] [--clear base palette]` | Shows how the project looks, or changes it |
+| `theme <file> [--base cinematic-dark\|light\|high-contrast] [--palette <id>] [--map-style flat\|3d] [--clear base palette mapStyle]` | Shows how the project looks, or changes it |
 | `add <file> --shorthand "<text>"` or `--shorthand-file <f>` | Adds links written in shorthand (see below) |
 | `var list\|show\|add\|set\|rm` | Variables: `show <file> <variable>` gives one in full (its fields, place, citations with their pages, links in and out, named loops and warnings); `add <file> --label <l> [--category] [--role] [--definition] [--map-label] [--size] [--field k=v] [--at x,y]`; `set <file> <variable> … [--clear <fields…>] [--clear-field <ids…>]`; `rm <file> <variables…> [--cascade]` |
 | `link list\|show\|add\|set\|rm\|flip` | Links: `show <file> <link>` gives one in full (its ends, sign, fields, citations with their pages, named loops and warnings); `add <file> --from <v> --to <v> --sign <+\|-\|?> [--type] [--conditional] [--delay [label]] [--confidence] [--weight] [--rationale] [--field k=v]`; `flip <file> <link>` turns + into − and back |

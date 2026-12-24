@@ -121,6 +121,7 @@ export {
   isNavKind,
   isNewer,
   LEAD_MS,
+  mapStyleNow,
   type NavKind,
   receiveLimit,
   reduce,

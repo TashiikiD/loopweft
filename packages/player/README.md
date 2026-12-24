@@ -10,7 +10,7 @@ Built so far (Phase 5, in slices):
   caption, counted from 1), its target and its place on the presenter's clock; moving step by step, by
   scene, to a scene's number, and reading step addresses (`#S04.2a`) back.
 - `reduce`: the show state (the step, how it was reached, skip, pause, blackout, low power, categories in
-  words) and the commands that change it. Pure: it is given the time.
+  words, the map flat or in 3D) and the commands that change it. Pure: it is given the time.
 - `mapKey`: the presentation keys, as the polycrisis deck had them, clickers included (PageDown/PageUp,
   B or . to blank, F5 ignored, a held key never races through steps); `JumpBuffer` for "a number, then Enter".
 - `pace`: the presenter's clock and how they are doing against each scene's target (on pace within 15 s, late
@@ -54,7 +54,8 @@ Built so far (Phase 5, in slices):
   report gives the size, the images and the fonts not carried, and warns past 20 MB. Pure: the same project
   and template give the same bytes.
 - `build/template.ts` (`@loopweft/player/build`, Node only): `playerTemplate()` builds the page with Vite in
-  memory and inlines its script, styles and fonts into one HTML file with an empty slot. The command line
+  memory and inlines its script, styles and fonts into one HTML file with an empty slot; `playerTemplate('3d')` also
+  holds what draws a 3D map. The command line
   (`loopweft export --html`) and the tests use it.
 - The page (`page/`): `npm run player` serves it on this machine with the polycrisis example:
   - with no view: the start page;

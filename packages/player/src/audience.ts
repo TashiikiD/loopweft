@@ -1,9 +1,9 @@
 // Source: PolycrisisPresentation src/audience/audience.ts @ 3e5da10 (private), adapted for Loopweft: the
 // stage is @loopweft/render's StoryView playing the project's story, the windows talk over the player's Link,
 // and the window also names categories in words (C), steps on a tap or swipe, and can take stills (capture).
-import type { Project } from '@loopweft/model';
+import type { MapStyle, Project } from '@loopweft/model';
 import { type Clock, FrameClock, IntervalClock, Motion } from '@loopweft/motion';
-import { h, StoryView, themeTokens } from '@loopweft/render';
+import { h, type StoryMapFactory, StoryView, themeTokens } from '@loopweft/render';
 import { keepAwake, ProgressBar } from './chrome.ts';
 import { type Deck, deckOf, parseKey, sceneAt } from './deck.ts';
 import { isControlTarget, isTypingTarget, JumpBuffer, jumpDigits, mapKey } from './keys.ts';
@@ -36,6 +36,10 @@ export interface AudienceOptions {
   address?: boolean;
   /** Paints the page behind the stage in the theme's colour, until disposed (default: yes; not over the Studio). */
   paintPage?: boolean;
+  /** The 3D map to start with, already loaded (see `StoryView`); without it, the stage starts flat. */
+  map?: StoryMapFactory;
+  /** Loads the 3D map when the presenter switches to it (M); null: this computer cannot draw it. */
+  loadMap?: () => Promise<StoryMapFactory | null>;
   win?: Window;
   storage?: KeyValue | null;
   /** The animation clock (tests step one by hand); by default the display's frames. */
@@ -59,7 +63,12 @@ export function startAudience(o: AudienceOptions): Audience {
   const doc = win.document;
   const deck = deckOf(o.project);
   const motion = new Motion(o.clock ?? (o.capture ? new IntervalClock(60) : new FrameClock()));
-  const story = new StoryView(o.host, { project: o.project, motion });
+  const story = new StoryView(o.host, {
+    project: o.project,
+    motion,
+    calm: win.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
+    ...(o.map ? { map: o.map } : {}),
+  });
   const stops: Array<() => void> = [() => story.dispose(), () => motion.dispose()];
   // Label sizes depend on the web fonts; place them again once the fonts are in.
   void doc.fonts?.ready.then(() => story.relayout());
@@ -114,7 +123,29 @@ export function startAudience(o: AudienceOptions): Audience {
   if (notes) stops.push(() => notes.el.remove());
 
   let shown: ShowState | null = null;
-  const drive = stageDriver({ story, motion, deck, blackout });
+  // The map as it is asked for, which is flat where this computer cannot draw the 3D one.
+  let wanted: MapStyle = story.mapStyle;
+  let map3d = o.map ?? null;
+  let gone = false;
+  stops.push(() => {
+    gone = true;
+  });
+  const setMapStyle = (style: MapStyle) => {
+    if (style === wanted) return;
+    wanted = style;
+    if (style === 'flat') {
+      if (story.mapStyle === '3d') story.setMap(null);
+    } else if (map3d) story.setMap(map3d);
+    else
+      void o.loadMap?.().then(
+        (loaded) => {
+          map3d = loaded;
+          if (loaded && wanted === '3d' && !gone) story.setMap(loaded);
+        },
+        (error: unknown) => console.warn('The 3D map could not be loaded, so the flat map is shown.', error),
+      );
+  };
+  const drive = stageDriver({ story, motion, deck, blackout, setMapStyle });
   const render = (next: ShowState, prev: ShowState | null, reason: ChangeReason) => {
     if (deck.scenes.length === 0) return;
     drive(next, prev, reason);
@@ -176,6 +207,7 @@ export function startAudience(o: AudienceOptions): Audience {
       case 'swallow':
         return;
       case 'show':
+        if (action.cmd.type === 'toggleMapStyle' && !o.map && !o.loadMap) return;
         session.dispatch(action.cmd);
         return;
       case 'digit':

@@ -41,7 +41,7 @@ export type FileEvent = {
   height: number;
   /** The step it shows, e.g. "S04.2a" (none for the whole map). */
   key?: string;
-  /** An SVG's notes: what some editors leave out, and anything drawn approximately. */
+  /** What to know about it: what some editors leave out of an SVG, how a 3D map was drawn. */
   notes?: string[];
 };
 
@@ -177,7 +177,12 @@ export class ExportEngine {
 
   async *#pictures(project: Project, job: PictureJob, pictures: Picture[]): AsyncGenerator<FileEvent, void> {
     this.#host.replaceChildren();
-    const stage = await ExportStage.create(this.#host, project);
+    // Drawings and slides are always flat (a PNG shows the map as the project asks for it).
+    const stage = await ExportStage.create(
+      this.#host,
+      project,
+      job.format === 'png' ? { pictureWidth: 1920 * job.scale } : {},
+    );
     try {
       stage.setCategoryWords(job.categoryWords);
       // Where the story has been shown up to: the next step to show on the way to a picture.
@@ -216,6 +221,7 @@ export class ExportEngine {
               : await encodeCanvas(canvas, 'image/png');
           width = canvas.width;
           height = canvas.height;
+          if (stage.notes.length > 0) notes = stage.notes;
         }
         done++;
         yield {
@@ -251,7 +257,8 @@ export class ExportEngine {
     this.#host.replaceChildren();
     let stage: ExportStage | null = null;
     try {
-      stage = await ExportStage.create(this.#host, project);
+      const { width, height } = videoSize(job.height);
+      stage = await ExportStage.create(this.#host, project, { pictureWidth: width });
       stage.setCategoryWords(job.categoryWords);
       const order = project.story.scenes.flatMap((scene, s) => scene.steps.map((_, t) => [s, t] as const));
       const first = plan.steps[0] as VideoPlan['steps'][number];
@@ -262,7 +269,6 @@ export class ExportEngine {
       }
       if (at === 0) await stage.showEmpty(first.sceneIndex, first.stepIndex);
 
-      const { width, height } = videoSize(job.height);
       const scale = width / 1920;
       const dt = 1 / job.fps;
       const hold = job.timing.kind === 'hold' ? holdFrames(job.timing.seconds, job.fps) : 0;
@@ -345,7 +351,7 @@ export class ExportEngine {
         seconds: frames / job.fps,
         size,
         codec: made.codec,
-        notes: sink.notes,
+        notes: [...sink.notes, ...on.notes],
         warnings: job.format === 'gif' && size > GIF_WARNING_BYTES ? [gifSizeWarning(size)] : [],
       };
     } finally {

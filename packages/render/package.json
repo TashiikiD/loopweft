@@ -8,10 +8,12 @@
   "dependencies": {
     "@loopweft/layout": "*",
     "@loopweft/model": "*",
-    "@loopweft/motion": "*"
+    "@loopweft/motion": "*",
+    "three": "0.187.0"
   },
   "exports": {
     ".": "./src/index.ts",
+    "./cinematic": "./src/cinematic/index.ts",
     "./render.css": "./src/render.css"
   }
 }

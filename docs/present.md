@@ -95,6 +95,7 @@ it the one embedded figure).
 | B or . | Black out the audience window |
 | L | Low-power mode, for a slow laptop or projector |
 | C | Name each shown variable's category in words, so membership never rests on colour alone |
+| M | Switch the audience's map between flat and [3D](cinematic.md) (the Studio's windows, and a file exported with a 3D map) |
 | G / F (console) | Speaker notes / script |
 | ↑ / ↓ (console) | Scroll the notes |
 | T / Shift+T (console) | Start or pause / reset the clock |

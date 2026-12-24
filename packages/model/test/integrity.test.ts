@@ -22,6 +22,15 @@ const codes = (issues: Issue[]) => issues.map((i) => `${i.code} ${i.path.join('.
 /** The two warnings the test project carries on purpose. */
 const BASELINE = ['uncitedLink links.4.citations', 'unknownSign links.4.sign'];
 
+describe('the look', () => {
+  it('says when a 3D map is asked for on a stage that has none', () => {
+    const asked = (base: string) => codes(warnings({ theme: { base, mapStyle: '3d' } }));
+    expect(asked('light')).toContain('mapStyleUnused theme.mapStyle');
+    expect(asked('high-contrast')).toContain('mapStyleUnused theme.mapStyle');
+    expect(asked('cinematic-dark')).not.toContain('mapStyleUnused theme.mapStyle');
+  });
+});
+
 describe('evidence checks', () => {
   it('flags uncited links and unknown signs', () => {
     expect(checkProject(richProject())).toEqual([

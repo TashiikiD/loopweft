@@ -1,9 +1,9 @@
 // The stage an export draws: the project's StoryView on a 1920 × 1080 host, moved only by a manual clock, so
 // every frame is exact and the same project always gives the same frames. A still shows a step settled: as it
 // stands once its motion is over, without the pulses that travel or wander.
-import type { Project, Scene, Step } from '@loopweft/model';
+import { mapStyleOf, type Project, type Scene, type Step } from '@loopweft/model';
 import { ManualClock, Motion } from '@loopweft/motion';
-import { StoryView, themeTokens } from '@loopweft/render';
+import { type StoryMapFactory, StoryView, themeTokens } from '@loopweft/render';
 import { type Box, documentStyles, drawFrame, STAGE_SIZE } from './frame.ts';
 import { TRIM_MARGIN } from './pictures.ts';
 import { drawSvg, type SvgDrawing } from './svg/flatten.ts';
@@ -30,6 +30,22 @@ function shownOpacity(el: Element, root: Element): number {
   return opacity;
 }
 
+/** What an export says when a graphics chip drew its 3D map: the picture is right, its bytes are not repeatable. */
+export const CHIP_NOTE =
+  'The 3D map was drawn by this computer’s graphics chip: exported again, the file looks the same but is not the same byte for byte.';
+
+/** What an export says when its 3D map had to be drawn flat. */
+export const FLAT_NOTE =
+  'This browser cannot draw the 3D map (it needs WebGL 2 and pictures in floating point), so the map is flat.';
+
+export interface ExportStageOptions {
+  /**
+   * How many pixels wide the frames are to be, where the map may be drawn in 3D if the project asks for it.
+   * Left out: the map is flat whatever the project asks for (SVG drawings, the slides PDF).
+   */
+  pictureWidth?: number;
+}
+
 export class ExportStage {
   readonly project: Project;
   readonly clock = new ManualClock();
@@ -37,15 +53,19 @@ export class ExportStage {
   readonly story: StoryView;
   readonly #host: HTMLElement;
   #styles: string | null = null;
+  #in3d = false;
 
   /** The project's images, decoded before anything is shown (see `create`). */
   readonly #images: HTMLImageElement[] = [];
 
-  private constructor(host: HTMLElement, project: Project) {
+  /** What to know about how the map was drawn. */
+  readonly notes: string[] = [];
+
+  private constructor(host: HTMLElement, project: Project, map: StoryMapFactory | null) {
     this.project = project;
     this.#host = host;
     this.motion = new Motion(this.clock);
-    this.story = new StoryView(host, { project, motion: this.motion });
+    this.story = new StoryView(host, { project, motion: this.motion, ...(map ? { map } : {}) });
     host.ownerDocument.body.style.background = themeTokens(project).bgDeep;
   }
 
@@ -54,10 +74,25 @@ export class ExportStage {
    * laid out with its real sizes from the first moment: an image the browser already holds has its size at
    * once, so the map keeps clear of it, as text keeps clear of captions measured in the real fonts.
    */
-  static async create(host: HTMLElement, project: Project): Promise<ExportStage> {
+  static async create(
+    host: HTMLElement,
+    project: Project,
+    options: ExportStageOptions = {},
+  ): Promise<ExportStage> {
     const doc = host.ownerDocument;
     await loadFonts(doc);
-    const stage = new ExportStage(host, project);
+    const width = options.pictureWidth;
+    // Loaded only when it is needed, so a page that never draws a 3D map never loads what draws one.
+    const three =
+      width !== undefined && mapStyleOf(project) === '3d' ? await import('@loopweft/render/cinematic') : null;
+    const stage = new ExportStage(host, project, three?.canDrawCinematic() ? three.cinematicMap : null);
+    if (three && width !== undefined) {
+      const canvas = stage.#picture();
+      if (canvas) {
+        stage.story.map.setPictureWidth?.(width);
+        if (!three.drawnInSoftware(canvas)) stage.notes.push(CHIP_NOTE);
+      } else stage.notes.push(FLAT_NOTE);
+    }
     for (const uri of Object.values(project.assets)) {
       const img = doc.createElement('img');
       img.src = uri;
@@ -65,6 +100,17 @@ export class ExportStage {
     }
     await Promise.all(stage.#images.map((img) => img.decode().catch(() => undefined)));
     return stage;
+  }
+
+  /** The 3D map's picture, up to date; null on a flat stage. */
+  #picture(): HTMLCanvasElement | null {
+    if (this.story.mapStyle === '3d') {
+      this.#in3d = true;
+      return this.story.map.picture?.() ?? null;
+    }
+    // Never a file that changes from 3D to flat half way.
+    if (this.#in3d) throw new Error('The graphics chip stopped drawing the 3D map. Try the export again.');
+    return null;
   }
 
   /** Shows a step of the story at once, settled. */
@@ -136,6 +182,13 @@ export class ExportStage {
       x1 = Math.max(x1, (r.right - origin.left) / scale);
       y1 = Math.max(y1, (r.bottom - origin.top) / scale);
     }
+    const drawn = this.story.map.bounds?.();
+    if (drawn) {
+      x0 = Math.min(x0, drawn.x0);
+      y0 = Math.min(y0, drawn.y0);
+      x1 = Math.max(x1, drawn.x1);
+      y1 = Math.max(y1, drawn.y1);
+    }
     if (!Number.isFinite(x0)) return null;
     const left = Math.max(0, Math.floor(x0 - TRIM_MARGIN));
     const top = Math.max(0, Math.floor(y0 - TRIM_MARGIN));
@@ -145,9 +198,14 @@ export class ExportStage {
   }
 
   /** The stage as it is now, drawn onto a canvas. */
-  frame(scale: number, crop?: Box): Promise<HTMLCanvasElement> {
+  async frame(scale: number, crop?: Box): Promise<HTMLCanvasElement> {
     this.#styles ??= documentStyles(this.#host.ownerDocument);
-    return drawFrame(this.story.stage.viewport, this.#styles, { scale, ...(crop ? { crop } : {}) });
+    const under = this.#picture();
+    return drawFrame(this.story.stage.viewport, this.#styles, {
+      scale,
+      ...(crop ? { crop } : {}),
+      ...(under ? { under } : {}),
+    });
   }
 
   /** The stage as it is now, as an SVG drawing (for PowerPoint and Word if `office`). */

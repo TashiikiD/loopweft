@@ -105,7 +105,7 @@ $ loopweft story overlay add pop.loopweft S1.2 statement --line 'More people, mo
 - [`info`](#info): What a project holds: counts, types, named loops, theme, layout and warnings
 - [`validate`](#validate): Check a project: errors (exit 1) and warnings
 - [`meta`](#meta): Show or change what the project says about itself: its title, description, author and course
-- [`theme`](#theme): Show or change how the project looks: its base theme and its palette
+- [`theme`](#theme): Show or change how the project looks: its base theme, whether its map is presented flat or in 3D, and its palette
 - [`add`](#add): Add links written in shorthand, e.g. "Births -> Population (+)"
 - [`import`](#import): Make a .loopweft file from tables (CSV, TSV, Excel), a Kumu map (its JSON export, a blueprint or its spreadsheet), or a DataViz project
 - [`export`](#export): The project as one HTML file that opens by double-click, offline (a start page, the slides, the presenter console and the sources), as pictures (PNG) or drawings (SVG) of its steps or of the whole map, as PDF documents (the slides, the speaker notes, the references), or as video (MP4 or WebM) of its story
@@ -446,7 +446,7 @@ With `--json`:
 
 ## `theme`
 
-Show or change how the project looks: its base theme and its palette.
+Show or change how the project looks: its base theme, whether its map is presented flat or in 3D, and its palette.
 
 ```text
 loopweft theme <file> [options]
@@ -455,13 +455,15 @@ loopweft theme <file> [options]
 | Option | Means |
 |---|---|
 | `--base <theme>` | Cinematic-dark (the default), light or high-contrast. |
+| `--map-style <style>` | How the map is drawn when presented, and in HTML, PNG and video exports: flat (the default) or 3d (on cinematic-dark only). |
 | `--palette <id>` | The palette for categories without a colour of their own: loopweft, okabe-ito, tol-bright, tol-muted, or one of the project's own. |
-| `--clear <fields...>` | Clear these: base (back to cinematic-dark), palette (back to loopweft). |
+| `--clear <fields...>` | Clear these: base (back to cinematic-dark), mapStyle (back to flat), palette (back to loopweft). |
 | `--dry-run` | Show what would change, without saving. |
 
 ```console
 $ loopweft theme pop.loopweft
 base         cinematic-dark
+map style    flat (the default)
 palette      loopweft (the default)
 [exit 0]
 ```
@@ -494,6 +496,29 @@ With `--json`:
     "changed": [
       "base",
       "palette"
+    ]
+  },
+  "changed": true,
+  "saved": true,
+  "backup": "pop.loopweft.bak"
+}
+```
+
+```console
+$ loopweft theme pop.loopweft --base cinematic-dark --map-style 3d
+Changed the theme: mapStyle.
+[exit 0]
+```
+
+With `--json`:
+
+```jsonc
+{
+  "ok": true,
+  "summary": "Changed the theme: mapStyle.",
+  "result": {
+    "changed": [
+      "mapStyle"
     ]
   },
   "changed": true,
@@ -726,6 +751,8 @@ loopweft export <file> [options]
 | `--talk-timing` | Mp4, webm, gif: each step until the next is due, as the talk's timing has it. |
 | `--height <pixels>` | Mp4, webm: 1080 (1920 × 1080, the default) or 720 (1280 × 720). |
 | `--fps <n>` | Mp4, webm: 30 (the default) or 60 frames a second. |
+| `--map-style <style>` | Html, png, mp4, webm, gif: draw the map flat or in 3d, whatever the project asks for (SVG and PDF are always flat). |
+| `--graphics-chip` | Png, mp4, webm, gif: draw a 3D map with this computer's graphics chip: about three times as fast as in software (the default), and it looks the same, but the file is not the same byte for byte each time. |
 | `-o, --out <file>` | The file (or, for --all-steps, the folder) to write (default: the project name with .html, -<step>.png or .svg, -map.png or .svg, -steps or -steps-svg, -slides.pdf, -speaker-notes.pdf, -references.pdf, or -story, -<scene> or -<step>-to-<step> with .mp4, .webm or .gif). |
 | `--no-notes` | Html: leave out the speaker notes, the script and the cues (an audience-only copy). |
 | `--step <step>` | Png, svg: the step to draw, e.g. S04.2a, as it stands once its motion is over. |
@@ -751,8 +778,9 @@ With `--json`:
   "file": "pop.loopweft",
   "out": "pop.html",
   "format": "html",
-  "bytes": 1267348,
+  "bytes": 1270288,
   "notes": true,
+  "mapStyle": "flat",
   "images": [
     {
       "id": "chart",

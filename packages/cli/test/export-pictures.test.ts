@@ -55,6 +55,15 @@ describe('loopweft export --png and --svg', () => {
     [['--html', '--for-office'], '--for-office is only valid with --svg.'],
     [['--pdf', 'notes', '--for-office'], '--for-office is only valid with --svg.'],
     [['--mp4', '--for-office'], '--for-office is only valid with --svg.'],
+    [
+      ['--svg', '--map', '--map-style', '3d'],
+      '--map-style is for HTML, PNG and video: SVG drawings and PDFs always draw the map flat.',
+    ],
+    [['--html', '--graphics-chip'], '--graphics-chip is for a 3D map in PNG and video.'],
+    [
+      ['--png', '--map', '--graphics-chip'],
+      '--graphics-chip is for a 3D map; this one is flat (--map-style 3d).',
+    ],
   ])('%j is refused before any drawing', async (options, message) => {
     const result = await run('export', project, ...options);
     expect(result.code).toBe(2);

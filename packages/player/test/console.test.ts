@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { ManualClock } from '@loopweft/motion';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  type ConsoleOptions,
   deckOf,
   onScreenView,
   type Payload,
@@ -27,7 +28,7 @@ afterEach(() => {
   history.replaceState(null, '', '/');
 });
 
-function open(projectText?: string) {
+function open(projectText?: string, more: Partial<ConsoleOptions> = {}) {
   const host = document.createElement('main');
   document.body.appendChild(host);
   const c = startConsole({
@@ -38,6 +39,7 @@ function open(projectText?: string) {
     storage: new MemoryStorage(),
     clock: new ManualClock(),
     ...(projectText ? { projectText } : {}),
+    ...more,
   });
   dispose = c.dispose;
   return c;
@@ -102,6 +104,37 @@ describe('the presenter console', () => {
       (c) => c.textContent,
     );
     expect(chips).toEqual(['Blackout on', 'Animation paused', 'Categories in words', 'No audience window']);
+  });
+
+  it('switches the audience’s map to 3D where the page has it, and says when this computer cannot', async () => {
+    const button = () =>
+      [...document.querySelectorAll('.lp-controls button')].find((b) => b.textContent === '3D map');
+    const chip = () => {
+      const chips = [...document.querySelectorAll('.lp-status .lp-chip:not([hidden])')];
+      return chips.map((c) => c.textContent).filter((t) => t?.includes('3D'));
+    };
+    const plain = open();
+    key('m');
+    expect(plain.session.state.mapStyle).toBeNull();
+    expect(button()).toBeUndefined();
+    plain.dispose();
+    document.body.replaceChildren();
+
+    const able = open(undefined, { loadMap: async () => () => ({}) as never });
+    expect(button()).toBeDefined();
+    expect(chip()).toEqual([]);
+    key('m');
+    expect(able.session.state.mapStyle).toBe('3d');
+    expect(chip()).toEqual(['3D map']);
+    key('m');
+    expect(able.session.state.mapStyle).toBe('flat');
+    expect(chip()).toEqual([]);
+    able.dispose();
+    document.body.replaceChildren();
+
+    open(undefined, { loadMap: async () => null });
+    key('m');
+    await vi.waitFor(() => expect(chip()).toEqual(['3D can’t run here: flat map']));
   });
 
   it('opens the keyboard help as a dialog, with the focus in it, and gives the focus back', () => {

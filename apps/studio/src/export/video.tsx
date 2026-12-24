@@ -16,7 +16,7 @@ import {
   videoPlan,
   videoSupport,
 } from '@loopweft/export';
-import { type Project, plural, serializeProject, stepKey } from '@loopweft/model';
+import { type Project, plural, serializeProject, stepKey, withMapStyle } from '@loopweft/model';
 import {
   Alert,
   Button,
@@ -37,6 +37,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStudio, useStudioStore } from '../context.tsx';
 import { chooseSaveTarget, type FileKind } from '../state/files.ts';
 import type { Engine } from './engine.ts';
+import { MapStyleChoice, useMapStyle } from './map-style.tsx';
 
 const megabytes = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
 
@@ -117,6 +118,7 @@ export function VideoCard({ engine, support: ask = videoSupport }: VideoCardProp
   const [hold, setHold] = useState<number>(HOLD_DEFAULT);
   const [height, setHeight] = useState<'1080' | '720'>('1080');
   const [fps, setFps] = useState<'30' | '60'>('30');
+  const map = useMapStyle(project);
   const [categoryWords, setCategoryWords] = useState(false);
   const [support, setSupport] = useState<Record<VideoFormat, boolean> | null>(null);
   const [progress, setProgress] = useState<Playing | null>(null);
@@ -161,7 +163,7 @@ export function VideoCard({ engine, support: ask = videoSupport }: VideoCardProp
         : { kind: 'story' };
 
   const run = async () => {
-    const now = store.getState().project;
+    const now = withMapStyle(store.getState().project, map.style);
     const job: VideoJob = {
       format,
       target: target(),
@@ -380,6 +382,18 @@ export function VideoCard({ engine, support: ask = videoSupport }: VideoCardProp
             </Radio.Group>
           </Group>
         )}
+        <MapStyleChoice
+          project={project}
+          name="video-map"
+          value={map.style}
+          onChange={map.choose}
+          description={
+            gif
+              ? 'Drawn by this computer’s graphics chip. A GIF of a 3D map is large and shows its soft light in bands: MP4 suits it better.'
+              : 'Drawn by this computer’s graphics chip, every frame at full quality.'
+          }
+          disabled={busy}
+        />
         <Checkbox
           checked={categoryWords}
           onChange={(e) => setCategoryWords(e.currentTarget.checked)}

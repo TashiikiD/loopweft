@@ -5,8 +5,10 @@ import {
   addLoop,
   addType,
   applyLayout,
+  canBe3d,
   errorsIn,
   loopKey,
+  mapStyleOf,
   moveType,
   moveVariables,
   OpError,
@@ -23,6 +25,7 @@ import {
   setTheme,
   setType,
   validateProject,
+  withMapStyle,
 } from '../src/index.ts';
 import { richProject } from './helpers.ts';
 
@@ -313,6 +316,24 @@ describe('meta and theme', () => {
       code: 'unknownPalette',
       path: ['theme', 'palette'],
     });
+  });
+
+  it('asks for the map flat or in 3D, which only the dark stage has', () => {
+    const dark = setTheme(richProject(), { base: 'cinematic-dark', mapStyle: '3d' }).project;
+    expect(dark.theme.mapStyle).toBe('3d');
+    expect(mapStyleOf(dark)).toBe('3d');
+    const light = setTheme(dark, { base: 'light' }).project;
+    expect(light.theme.mapStyle).toBe('3d');
+    expect([canBe3d(light), mapStyleOf(light)]).toEqual([false, 'flat']);
+    const again = setTheme(dark, { mapStyle: null }).project;
+    expect('mapStyle' in again.theme).toBe(false);
+    expect(mapStyleOf(again)).toBe('flat');
+
+    // One export in the other style leaves the project as it was.
+    expect(withMapStyle(dark, '3d')).toBe(dark);
+    expect(withMapStyle(dark, 'flat')).toEqual(again);
+    expect(withMapStyle(again, '3d')).toEqual(dark);
+    expect(dark.theme.mapStyle).toBe('3d');
   });
 });
 

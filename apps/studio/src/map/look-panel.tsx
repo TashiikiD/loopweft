@@ -5,7 +5,10 @@
 import {
   addPalette,
   type Category,
+  canBe3d,
   DEFAULT_PALETTE_ID,
+  type MapStyle,
+  mapStyleOf,
   normalizeToken,
   type Palette,
   type PaletteChanges,
@@ -51,6 +54,11 @@ const BASES: { value: Theme['base']; label: string }[] = [
   { value: 'cinematic-dark', label: 'Dark' },
   { value: 'light', label: 'Light' },
   { value: 'high-contrast', label: 'High contrast' },
+];
+
+const MAP_STYLE_NAMES: { value: MapStyle; label: string }[] = [
+  { value: 'flat', label: 'Flat' },
+  { value: '3d', label: '3D' },
 ];
 
 const VISION_NAME: Record<Vision, string> = {
@@ -525,6 +533,25 @@ export function LookPanel() {
               onChange={(value) => edit((p) => setTheme(p, { base: value as Theme['base'] }))}
               aria-label="Stage"
             />
+          </Stack>
+          <Stack gap={4}>
+            <Text size="sm" fw={500}>
+              Map when presented
+            </Text>
+            <SegmentedControl
+              size="xs"
+              fullWidth
+              value={mapStyleOf(project)}
+              data={MAP_STYLE_NAMES}
+              onChange={(value) => edit((p) => setTheme(p, { mapStyle: value === '3d' ? '3d' : null }))}
+              disabled={!canBe3d(project)}
+              aria-label="Map when presented"
+            />
+            <Text size="xs" c="dimmed">
+              {canBe3d(project)
+                ? 'In 3D, the map is lit like a film when you present it, and in HTML, PNG and video exports. It means exactly what the flat map means: depth is staging, not data. Editing, SVG and PDF stay flat, and so does any computer that cannot draw it.'
+                : 'Only the dark stage has a 3D map, so this one is presented flat.'}
+            </Text>
           </Stack>
           <Radio.Group
             label="Palette"

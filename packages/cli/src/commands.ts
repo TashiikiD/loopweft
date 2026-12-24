@@ -24,6 +24,7 @@ import {
   listing,
   loopKey,
   loopPolarity,
+  MAP_STYLES,
   moveType,
   moveVariables,
   OpError,
@@ -305,18 +306,20 @@ const THEME_BASES = ['cinematic-dark', 'light', 'high-contrast'] as const;
 export function themeCommand(
   env: Env,
   file: string,
-  o: EditOptions & { base?: string; palette?: string; clear?: string[] },
+  o: EditOptions & { base?: string; mapStyle?: string; palette?: string; clear?: string[] },
 ): CommandResult {
   const changes = {
     ...(o.base !== undefined ? { base: oneOf(o.base, THEME_BASES, 'base') } : {}),
+    ...(o.mapStyle !== undefined ? { mapStyle: oneOf(o.mapStyle, MAP_STYLES, 'map-style') } : {}),
     ...(o.palette !== undefined ? { palette: o.palette } : {}),
-    ...cleared(o.clear, ['base', 'palette'], 'Themes'),
+    ...cleared(o.clear, ['base', 'mapStyle', 'palette'], 'Themes'),
   };
   if (Object.keys(changes).length === 0) {
     const { theme } = loadProject(file);
     const own = theme.palettes ?? [];
     const lines = [
       `base         ${theme.base}`,
+      `map style    ${theme.mapStyle ?? 'flat (the default)'}`,
       `palette      ${theme.palette ?? 'loopweft (the default)'}`,
       ...(own.length ? [`own palettes ${own.map((p) => p.id).join(', ')}`] : []),
       ...(theme.fonts

@@ -1,0 +1,1769 @@
+{
+  "$schema": "https://tashiikid.github.io/loopweft/schema/v1.json",
+  "format": "loopweft",
+  "version": 1,
+  "meta": {
+    "title": "When the stars died: how a kelp forest became an urchin barren",
+    "description": "What happened to the bull kelp forests of northern California from 2013, drawn from four open-access studies. A qualitative map: links say which way an effect goes, not how large it is."
+  },
+  "theme": {
+    "base": "cinematic-dark"
+  },
+  "types": {
+    "categories": [
+      {
+        "id": "ocean",
+        "name": "Ocean conditions",
+        "colour": "#7CC4F8"
+      },
+      {
+        "id": "predators",
+        "name": "Predators",
+        "colour": "#FF9F7A"
+      },
+      {
+        "id": "grazers",
+        "name": "Grazers",
+        "colour": "#C7A2FF"
+      },
+      {
+        "id": "forest",
+        "name": "Kelp forest",
+        "colour": "#5FD3A2"
+      },
+      {
+        "id": "fisheries",
+        "name": "Fisheries",
+        "colour": "#F6D36C"
+      },
+      {
+        "id": "responses",
+        "name": "Responses",
+        "colour": "#B5EB86"
+      }
+    ],
+    "roles": [
+      {
+        "id": "shock",
+        "name": "Shock",
+        "shape": "circle"
+      },
+      {
+        "id": "condition",
+        "name": "Condition",
+        "shape": "rounded-square"
+      },
+      {
+        "id": "species",
+        "name": "Living thing",
+        "shape": "hexagon"
+      },
+      {
+        "id": "livelihood",
+        "name": "Livelihood",
+        "shape": "diamond"
+      },
+      {
+        "id": "response",
+        "name": "Response",
+        "shape": "ring",
+        "response": true
+      }
+    ],
+    "linkTypes": [],
+    "fields": [
+      {
+        "id": "basis",
+        "name": "Basis",
+        "kind": "choice",
+        "appliesTo": "links",
+        "options": [
+          {
+            "id": "source",
+            "name": "Stated",
+            "description": "The cited source describes this link."
+          },
+          {
+            "id": "reading",
+            "name": "Reading",
+            "description": "Our reading: put together from what the cited source says, which does not state it as one link."
+          }
+        ]
+      }
+    ]
+  },
+  "variables": [
+    {
+      "id": "heatwave",
+      "label": "Marine heatwave",
+      "mapLabel": "Marine\nheatwave",
+      "category": "ocean",
+      "role": "shock",
+      "definition": "The long spell of unusually warm water in the Northeast Pacific that reached California in 2014.",
+      "citations": []
+    },
+    {
+      "id": "warmth",
+      "label": "Ocean temperature",
+      "mapLabel": "Ocean\ntemperature",
+      "category": "ocean",
+      "role": "condition",
+      "definition": "How warm the water is where the kelp grows.",
+      "citations": []
+    },
+    {
+      "id": "nutrients",
+      "label": "Nutrients in the water",
+      "mapLabel": "Nutrients\nin the water",
+      "category": "ocean",
+      "role": "condition",
+      "definition": "Nitrate and other nutrients that kelp needs to grow.",
+      "citations": []
+    },
+    {
+      "id": "wasting",
+      "label": "Sea star wasting disease",
+      "mapLabel": "Sea star\nwasting disease",
+      "category": "predators",
+      "role": "shock",
+      "definition": "The disease that has killed more than twenty kinds of sea star since 2013.",
+      "citations": []
+    },
+    {
+      "id": "stars",
+      "label": "Sunflower sea stars",
+      "mapLabel": "Sunflower\nsea stars",
+      "category": "predators",
+      "role": "species",
+      "definition": "How many sunflower sea stars (Pycnopodia helianthoides) live on the reef.",
+      "size": "large",
+      "citations": []
+    },
+    {
+      "id": "otters",
+      "label": "Sea otters",
+      "mapLabel": "Sea otters",
+      "category": "predators",
+      "role": "species",
+      "definition": "How many sea otters hunt on the reef. Hunted out of this region in the 1800s.",
+      "citations": []
+    },
+    {
+      "id": "larvae",
+      "label": "Urchin larvae settling",
+      "mapLabel": "Urchin larvae\nsettling",
+      "category": "grazers",
+      "role": "condition",
+      "definition": "How many young urchins settle out of the plankton onto the reef.",
+      "citations": []
+    },
+    {
+      "id": "urchins",
+      "label": "Purple sea urchins",
+      "mapLabel": "Purple\nsea urchins",
+      "category": "grazers",
+      "role": "species",
+      "definition": "How many purple sea urchins (Strongylocentrotus purpuratus) live on the reef.",
+      "size": "large",
+      "citations": []
+    },
+    {
+      "id": "grazing",
+      "label": "Urchin grazing",
+      "mapLabel": "Urchin\ngrazing",
+      "category": "grazers",
+      "role": "condition",
+      "definition": "How hard the urchins graze living kelp.",
+      "citations": []
+    },
+    {
+      "id": "kelp",
+      "label": "Bull kelp forest",
+      "mapLabel": "Bull kelp\nforest",
+      "category": "forest",
+      "role": "species",
+      "definition": "How much bull kelp (Nereocystis luetkeana) grows along the coast.",
+      "size": "large",
+      "citations": []
+    },
+    {
+      "id": "spores",
+      "label": "Kelp spores",
+      "mapLabel": "Kelp spores",
+      "category": "forest",
+      "role": "condition",
+      "definition": "How many spores there are to start next year’s kelp. Bull kelp lives one year.",
+      "citations": []
+    },
+    {
+      "id": "food",
+      "label": "Kelp to eat",
+      "mapLabel": "Kelp\nto eat",
+      "category": "forest",
+      "role": "condition",
+      "definition": "How much kelp and other seaweed the grazers of the reef find to eat.",
+      "citations": []
+    },
+    {
+      "id": "abalone",
+      "label": "Red abalone",
+      "mapLabel": "Red abalone",
+      "category": "grazers",
+      "role": "species",
+      "definition": "How many red abalone (Haliotis rufescens) live on the reef.",
+      "citations": []
+    },
+    {
+      "id": "abalone_fishery",
+      "label": "Recreational abalone fishery",
+      "mapLabel": "Abalone\nfishery",
+      "category": "fisheries",
+      "role": "livelihood",
+      "definition": "The recreational red abalone fishery, once the largest in the world.",
+      "citations": []
+    },
+    {
+      "id": "urchin_fishery",
+      "label": "Red urchin fishery",
+      "mapLabel": "Red urchin\nfishery",
+      "category": "fisheries",
+      "role": "livelihood",
+      "definition": "The commercial fishery for red sea urchins, sold for their gonads.",
+      "citations": []
+    },
+    {
+      "id": "removal",
+      "label": "Purple urchin removal",
+      "mapLabel": "Purple urchin\nremoval",
+      "category": "responses",
+      "role": "response",
+      "definition": "Fishing or clearing purple urchins to take pressure off the kelp.",
+      "citations": []
+    },
+    {
+      "id": "return_stars",
+      "label": "Bringing back sunflower stars",
+      "mapLabel": "Bringing back\nsunflower stars",
+      "category": "responses",
+      "role": "response",
+      "definition": "Reintroducing sunflower sea stars raised in captivity.",
+      "citations": []
+    }
+  ],
+  "links": [
+    {
+      "id": "L1",
+      "from": "heatwave",
+      "to": "warmth",
+      "sign": "+",
+      "rationale": "Sea surface temperatures 2.5 °C above normal lasted 226 days.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "1–3"
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "from": "warmth",
+      "to": "nutrients",
+      "sign": "-",
+      "rationale": "Water warmer than about 12 °C is poor in nutrients.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "3"
+        },
+        {
+          "source": "RB",
+          "pages": "7",
+          "note": "Nitrate is low at 12 °C and above"
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "from": "nutrients",
+      "to": "kelp",
+      "sign": "+",
+      "rationale": "Too few nutrients held back the growth and spores of bull kelp.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "4"
+        },
+        {
+          "source": "MP",
+          "pages": "5"
+        }
+      ]
+    },
+    {
+      "id": "L4",
+      "from": "warmth",
+      "to": "kelp",
+      "sign": "-",
+      "rationale": "Heat stress held back bull kelp in the summer of 2014, on top of the lack of nutrients.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "4"
+        },
+        {
+          "source": "MP",
+          "pages": "5"
+        }
+      ]
+    },
+    {
+      "id": "L5",
+      "from": "warmth",
+      "to": "wasting",
+      "sign": "+",
+      "conditional": true,
+      "rationale": "The steepest star losses in shallow water came with unusually warm water. The studies disagree: the disease began in cool water, and stars died in cold water too.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "HV",
+          "pages": "Discussion"
+        },
+        {
+          "source": "RB",
+          "pages": "4",
+          "note": "Not started by warm water, but perhaps made worse"
+        },
+        {
+          "source": "MP",
+          "pages": "6",
+          "note": "Cites evidence that the pathogen does not depend on temperature"
+        }
+      ]
+    },
+    {
+      "id": "L6",
+      "from": "wasting",
+      "to": "stars",
+      "sign": "-",
+      "rationale": "Within a year of the disease arriving, sunflower stars were functionally extinct in the region.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "3"
+        },
+        {
+          "source": "HV",
+          "pages": "Abstract"
+        }
+      ]
+    },
+    {
+      "id": "L7",
+      "from": "stars",
+      "to": "urchins",
+      "sign": "-",
+      "rationale": "Sunflower stars eat purple urchins: 0.68 a day each in experiments, enough to hold urchins down in a model.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "GW",
+          "pages": "Abstract"
+        },
+        {
+          "source": "RB",
+          "pages": "3"
+        },
+        {
+          "source": "HV",
+          "pages": "Discussion"
+        }
+      ]
+    },
+    {
+      "id": "L8",
+      "from": "otters",
+      "to": "urchins",
+      "sign": "-",
+      "rationale": "Otters eat urchins, and their return has turned barrens back to forest in some places. They were hunted out of this region in the 1800s.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "MP",
+          "pages": "6"
+        }
+      ]
+    },
+    {
+      "id": "L9",
+      "from": "warmth",
+      "to": "larvae",
+      "sign": "+",
+      "rationale": "In northern California more urchin larvae settle when the sea surface is warmer.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "MP",
+          "pages": "6"
+        }
+      ]
+    },
+    {
+      "id": "L10",
+      "from": "larvae",
+      "to": "urchins",
+      "sign": "+",
+      "rationale": "More larvae settling appeared to go with more young and adult urchins during the heatwave.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "MP",
+          "pages": "6"
+        }
+      ]
+    },
+    {
+      "id": "L11",
+      "from": "urchins",
+      "to": "grazing",
+      "sign": "+",
+      "rationale": "Urchin numbers rose about sixty-fold in 2015, and grazing became intense.",
+      "fields": {
+        "basis": "reading"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "3–4"
+        },
+        {
+          "source": "MP",
+          "pages": "5"
+        }
+      ]
+    },
+    {
+      "id": "L12",
+      "from": "grazing",
+      "to": "kelp",
+      "sign": "-",
+      "rationale": "Intensive grazing keeps the kelp from coming back.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "4"
+        },
+        {
+          "source": "MP",
+          "pages": "6"
+        }
+      ]
+    },
+    {
+      "id": "L13",
+      "from": "kelp",
+      "to": "food",
+      "sign": "+",
+      "rationale": "Kelp is the food of the reef; without it the grazers starve.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "4–5"
+        }
+      ]
+    },
+    {
+      "id": "L14",
+      "from": "food",
+      "to": "grazing",
+      "sign": "-",
+      "rationale": "Short of food, the urchins fed more aggressively, down the stipes and into the crust beneath.",
+      "fields": {
+        "basis": "reading"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "3"
+        }
+      ]
+    },
+    {
+      "id": "L15",
+      "from": "kelp",
+      "to": "spores",
+      "sign": "+",
+      "rationale": "Several poor years left few spores of this annual kelp.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "4"
+        }
+      ]
+    },
+    {
+      "id": "L16",
+      "from": "spores",
+      "to": "kelp",
+      "sign": "+",
+      "rationale": "Small remnant patches restart a forest less well than an intact one does.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "5"
+        },
+        {
+          "source": "MP",
+          "pages": "6"
+        }
+      ]
+    },
+    {
+      "id": "L17",
+      "from": "food",
+      "to": "abalone",
+      "sign": "+",
+      "rationale": "Red abalone starved, and died in great numbers from 2017.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "4–5"
+        }
+      ]
+    },
+    {
+      "id": "L18",
+      "from": "warmth",
+      "to": "abalone",
+      "sign": "-",
+      "conditional": true,
+      "rationale": "Starvation harms abalone more when the water is warm.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "5"
+        }
+      ]
+    },
+    {
+      "id": "L19",
+      "from": "abalone",
+      "to": "abalone_fishery",
+      "sign": "+",
+      "rationale": "The recreational fishery closed in 2018 because of the die-off.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "1"
+        },
+        {
+          "source": "RB",
+          "pages": "5"
+        }
+      ]
+    },
+    {
+      "id": "L20",
+      "from": "food",
+      "to": "urchin_fishery",
+      "sign": "+",
+      "rationale": "Starved red urchins have poor gonads and cannot be sold.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "5"
+        }
+      ]
+    },
+    {
+      "id": "L21",
+      "from": "removal",
+      "to": "urchins",
+      "sign": "-",
+      "rationale": "A fishery for purple urchins could take grazing pressure off the kelp.",
+      "fields": {
+        "basis": "reading"
+      },
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "6"
+        }
+      ]
+    },
+    {
+      "id": "L22",
+      "from": "return_stars",
+      "to": "stars",
+      "sign": "+",
+      "rationale": "Reintroducing stars raised in captivity is one way the predator could recover.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "GW",
+          "pages": "Abstract"
+        },
+        {
+          "source": "GW",
+          "pages": "Discussion"
+        }
+      ]
+    }
+  ],
+  "layout": {
+    "positions": {
+      "abalone": {
+        "x": 820,
+        "y": 240
+      },
+      "abalone_fishery": {
+        "x": 520,
+        "y": 200
+      },
+      "food": {
+        "x": 1180,
+        "y": 210
+      },
+      "grazing": {
+        "x": 960,
+        "y": 430
+      },
+      "heatwave": {
+        "x": 1560,
+        "y": 930
+      },
+      "kelp": {
+        "x": 1420,
+        "y": 430
+      },
+      "larvae": {
+        "x": 1000,
+        "y": 680
+      },
+      "nutrients": {
+        "x": 1660,
+        "y": 640
+      },
+      "otters": {
+        "x": 330,
+        "y": 570
+      },
+      "removal": {
+        "x": 400,
+        "y": 380
+      },
+      "return_stars": {
+        "x": 330,
+        "y": 900
+      },
+      "spores": {
+        "x": 1730,
+        "y": 330
+      },
+      "stars": {
+        "x": 620,
+        "y": 860
+      },
+      "urchin_fishery": {
+        "x": 1480,
+        "y": 170
+      },
+      "urchins": {
+        "x": 640,
+        "y": 570
+      },
+      "warmth": {
+        "x": 1400,
+        "y": 730
+      },
+      "wasting": {
+        "x": 980,
+        "y": 880
+      }
+    },
+    "groups": [],
+    "bends": {
+      "L15": 0.3,
+      "L16": 0.3
+    }
+  },
+  "loops": [
+    {
+      "id": "R1",
+      "name": "Hungry urchins",
+      "links": [
+        "L13",
+        "L14",
+        "L12"
+      ],
+      "description": "Less kelp leaves less to eat; hungry urchins graze harder; harder grazing leaves less kelp.",
+      "caution": "A reading of the studies’ accounts, not a measured loop.",
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "3–4"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "Too few spores",
+      "links": [
+        "L15",
+        "L16"
+      ],
+      "description": "Fewer kelp make fewer spores, and fewer spores make fewer kelp the next year.",
+      "caution": "A reading of the studies’ accounts, not a measured loop.",
+      "citations": [
+        {
+          "source": "RB",
+          "pages": "4–5"
+        },
+        {
+          "source": "MP",
+          "pages": "6"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "RB",
+      "label": "Rogers-Bennett and Catton (2019)",
+      "apa": "Rogers-Bennett, L., & Catton, C. A. (2019). Marine heat wave and multiple stressors tip bull kelp forest to sea urchin barrens. *Scientific Reports*, *9*(1), Article 15050. https://doi.org/10.1038/s41598-019-51114-y",
+      "doi": "10.1038/s41598-019-51114-y",
+      "licence": "CC BY 4.0",
+      "summary": "Twenty years of surveys: the order of events, the losses of kelp and abalone, and what happened to the fisheries."
+    },
+    {
+      "id": "MP",
+      "label": "McPherson et al. (2021)",
+      "apa": "McPherson, M. L., Finger, D. J. I., Houskeeper, H. F., Bell, T. W., Carr, M. H., Rogers-Bennett, L., & Kudela, R. M. (2021). Large-scale shift in the structure of a kelp forest ecosystem co-occurs with an epizootic and marine heatwave. *Communications Biology*, *4*(1), Article 298. https://doi.org/10.1038/s42003-021-01827-6",
+      "doi": "10.1038/s42003-021-01827-6",
+      "licence": "CC BY 4.0",
+      "summary": "Thirty-four years of kelp canopy from satellites, with temperature, nitrate, urchins and sea stars; the older loss of sea otters."
+    },
+    {
+      "id": "HV",
+      "label": "Harvell et al. (2019)",
+      "apa": "Harvell, C. D., Montecino-Latorre, D., Caldwell, J. M., Burt, J. M., Bosley, K., Keller, A., Heron, S. F., Salomon, A. K., Lee, L., Pontier, O., Pattengill-Semmens, C., & Gaydos, J. K. (2019). Disease epidemic and a marine heat wave are associated with the continental-scale collapse of a pivotal predator (*Pycnopodia helianthoides*). *Science Advances*, *5*(1), Article eaau7042. https://doi.org/10.1126/sciadv.aau7042",
+      "doi": "10.1126/sciadv.aau7042",
+      "licence": "CC BY-NC",
+      "summary": "The collapse of the sunflower sea star from California to Alaska, and its link with unusually warm water."
+    },
+    {
+      "id": "GW",
+      "label": "Galloway et al. (2023)",
+      "apa": "Galloway, A. W. E., Gravem, S. A., Kobelt, J. N., Heady, W. N., Okamoto, D. K., Sivitilli, D. M., Saccomanno, V. R., Hodin, J., & Whippo, R. (2023). Sunflower sea star predation on urchins can facilitate kelp forest recovery. *Proceedings of the Royal Society B: Biological Sciences*, *290*(1993), Article 20221897. https://doi.org/10.1098/rspb.2022.1897",
+      "doi": "10.1098/rspb.2022.1897",
+      "licence": "CC BY 4.0",
+      "summary": "Experiments and a model of how far sunflower stars hold purple urchins down, and what their return could do."
+    }
+  ],
+  "story": {
+    "scenes": [
+      {
+        "id": "S1",
+        "title": "When the stars died",
+        "notes": "Title. Let the map settle before speaking.",
+        "sources": [],
+        "steps": [
+          {
+            "id": "1",
+            "label": "Title",
+            "cue": "The title over a faint map.",
+            "map": {
+              "opacity": 0.4,
+              "labels": "none",
+              "reveal": {
+                "mode": "bloom",
+                "from": [
+                  "kelp"
+                ]
+              },
+              "ambient": {
+                "from": [
+                  "heatwave",
+                  "wasting"
+                ],
+                "tone": "harm",
+                "every": [
+                  2,
+                  4
+                ],
+                "hops": [
+                  2,
+                  3
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "title",
+                "title": "When the stars died",
+                "subtitle": "How a kelp forest became an urchin barren"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S2",
+        "title": "A forest in balance",
+        "headline": "Sunflower stars eat the urchins that eat the kelp.",
+        "notes": "- The map: 17 things that rise or fall, from four open-access studies.\n- Sunflower stars are an important predator of urchins here (Rogers-Bennett & Catton, 2019, p. 3).\n- Kelp feeds the reef, and the reef feeds two fisheries.",
+        "sources": [],
+        "steps": [
+          {
+            "id": "1",
+            "label": "The whole map",
+            "cue": "Everything at once; five seconds on the shapes.",
+            "map": {
+              "links": {
+                "base": "dim"
+              }
+            },
+            "overlays": [
+              {
+                "type": "legend"
+              },
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "label": "Stars, urchins, kelp",
+            "cue": "One chain: stars, urchins, grazing, kelp.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "stars",
+                  "urchins",
+                  "grazing",
+                  "kelp"
+                ],
+                "maxZoom": 1.9
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "stars",
+                  "urchins",
+                  "grazing",
+                  "kelp"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L7",
+                  "L11",
+                  "L12"
+                ]
+              },
+              "labels": "focus",
+              "reveal": {
+                "sequence": [
+                  "stars",
+                  "L7",
+                  "urchins",
+                  "L11",
+                  "grazing",
+                  "L12",
+                  "kelp"
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "label": "What lives on the kelp",
+            "cue": "Abalone, red urchins and two fisheries depend on it.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "kelp",
+                  "food",
+                  "abalone",
+                  "abalone_fishery",
+                  "urchin_fishery"
+                ],
+                "maxZoom": 1.8
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "kelp",
+                  "food",
+                  "abalone",
+                  "abalone_fishery",
+                  "urchin_fishery"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L13",
+                  "L17",
+                  "L19",
+                  "L20"
+                ]
+              },
+              "labels": "focus"
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S3",
+        "title": "Blow after blow",
+        "headline": "First the predator went. Then the water warmed.",
+        "notes": "- Sea otters were hunted out in the 1800s; the forest held without them, but with less to fall back on (McPherson et al., 2021, p. 6).\n- The disease was first seen here in the summer of 2013, in cool water (Rogers-Bennett & Catton, 2019, p. 4).\n- Say plainly that nobody knows whether fewer predators or more larvae did most to raise the urchins (Rogers-Bennett & Catton, 2019, p. 4).",
+        "sources": [],
+        "steps": [
+          {
+            "id": "1",
+            "label": "An older loss: the otters",
+            "cue": "Sea otters: gone since the 1800s.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "otters",
+                  "stars",
+                  "urchins"
+                ],
+                "maxZoom": 1.8
+              },
+              "variables": {
+                "base": "dim",
+                "focus": [
+                  "urchins",
+                  "stars"
+                ],
+                "active": [
+                  "otters"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "focus": [
+                  "L7"
+                ],
+                "active": [
+                  "L8"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "otters": "down"
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "label": "2013: the disease",
+            "cue": "Wasting disease rises, sunflower stars fall.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "wasting",
+                  "stars",
+                  "urchins"
+                ],
+                "maxZoom": 1.9
+              },
+              "variables": {
+                "base": "dim",
+                "focus": [
+                  "urchins"
+                ],
+                "active": [
+                  "wasting",
+                  "stars"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "normal": [
+                  "L7"
+                ],
+                "active": [
+                  "L6"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "stars": "down",
+                "wasting": "up"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L6"
+                  ]
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "label": "Without stars",
+            "cue": "Urchins multiply, grazing rises, kelp falls.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "wasting",
+                  "stars",
+                  "urchins",
+                  "grazing",
+                  "kelp"
+                ],
+                "maxZoom": 1.8
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "wasting",
+                  "stars",
+                  "urchins",
+                  "grazing",
+                  "kelp"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L6",
+                  "L7",
+                  "L11",
+                  "L12"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "grazing": "up",
+                "kelp": "down",
+                "stars": "down",
+                "urchins": "up",
+                "wasting": "up"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L7"
+                  ],
+                  [
+                    "L11"
+                  ],
+                  [
+                    "L12"
+                  ]
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "label": "2014: the heatwave",
+            "cue": "Warm water, few nutrients: the kelp stops growing.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "heatwave",
+                  "warmth",
+                  "nutrients",
+                  "kelp"
+                ],
+                "maxZoom": 1.8
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "heatwave",
+                  "warmth",
+                  "nutrients",
+                  "kelp"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L1",
+                  "L2",
+                  "L3",
+                  "L4"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "heatwave": "up",
+                "kelp": "down",
+                "nutrients": "down",
+                "warmth": "up"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L1"
+                  ],
+                  [
+                    "L2",
+                    "L4"
+                  ],
+                  [
+                    "L3"
+                  ]
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "label": "Did the heat do more?",
+            "cue": "More larvae settle in warm water. Whether heat drove the disease is disputed.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "warmth",
+                  "larvae",
+                  "urchins",
+                  "wasting",
+                  "stars"
+                ],
+                "maxZoom": 1.8
+              },
+              "variables": {
+                "base": "dim",
+                "focus": [
+                  "stars"
+                ],
+                "active": [
+                  "warmth",
+                  "larvae",
+                  "urchins",
+                  "wasting"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L9",
+                  "L10",
+                  "L5"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "larvae": "up",
+                "urchins": "up",
+                "warmth": "up"
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              },
+              {
+                "type": "statement",
+                "lines": [
+                  "Dashed: the studies disagree on",
+                  "whether warm water fed the disease."
+                ],
+                "style": "note",
+                "place": "bottom-left",
+                "citations": [
+                  {
+                    "source": "HV",
+                    "pages": "Discussion"
+                  },
+                  {
+                    "source": "RB",
+                    "pages": "4"
+                  },
+                  {
+                    "source": "MP",
+                    "pages": "6"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "6",
+            "label": "All together",
+            "cue": "Both blows land on the same forest.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "heatwave",
+                  "warmth",
+                  "nutrients",
+                  "wasting",
+                  "larvae",
+                  "stars",
+                  "urchins",
+                  "grazing",
+                  "kelp"
+                ]
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "heatwave",
+                  "warmth",
+                  "nutrients",
+                  "wasting",
+                  "larvae",
+                  "stars",
+                  "urchins",
+                  "grazing",
+                  "kelp"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L1",
+                  "L2",
+                  "L3",
+                  "L4",
+                  "L6",
+                  "L7",
+                  "L11",
+                  "L12",
+                  "L9",
+                  "L10"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "grazing": "up",
+                "heatwave": "up",
+                "kelp": "down",
+                "larvae": "up",
+                "nutrients": "down",
+                "stars": "down",
+                "urchins": "up",
+                "warmth": "up",
+                "wasting": "up"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L1",
+                    "L6"
+                  ],
+                  [
+                    "L2",
+                    "L7"
+                  ],
+                  [
+                    "L3",
+                    "L11"
+                  ],
+                  [
+                    "L12"
+                  ]
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S4",
+        "title": "The trap",
+        "headline": "Less kelp leaves hungrier urchins, and hungrier urchins leave less kelp.",
+        "notes": "- Urchins can live on very little, so barrens may last (Rogers-Bennett & Catton, 2019, p. 5).\n- More than 90% of the canopy went, along more than 350 km of coast (p. 1).\n- The loops are a reading of the studies, not something they measured.",
+        "sources": [],
+        "steps": [
+          {
+            "id": "1",
+            "label": "Hungry urchins",
+            "cue": "Follow R1 round.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "kelp",
+                  "food",
+                  "grazing"
+                ],
+                "maxZoom": 2
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "kelp",
+                  "food",
+                  "grazing"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L13",
+                  "L14",
+                  "L12"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "food": "down",
+                "grazing": "up",
+                "kelp": "down"
+              },
+              "loops": [
+                "R1"
+              ],
+              "loopNames": [
+                "R1"
+              ],
+              "pulses": {
+                "hops": [
+                  [
+                    "L13"
+                  ],
+                  [
+                    "L14"
+                  ],
+                  [
+                    "L12"
+                  ]
+                ],
+                "repeat": 1
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "label": "Too few spores",
+            "cue": "A second loop: few kelp, few spores.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "kelp",
+                  "food",
+                  "grazing",
+                  "spores"
+                ],
+                "maxZoom": 2
+              },
+              "variables": {
+                "base": "dim",
+                "focus": [
+                  "food",
+                  "grazing"
+                ],
+                "active": [
+                  "kelp",
+                  "spores"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "focus": [
+                  "L13",
+                  "L14",
+                  "L12"
+                ],
+                "active": [
+                  "L15",
+                  "L16"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "food": "down",
+                "grazing": "up",
+                "kelp": "down",
+                "spores": "down"
+              },
+              "loops": [
+                "R1",
+                "R2"
+              ],
+              "loopNames": [
+                "R2"
+              ],
+              "pulses": {
+                "hops": [
+                  [
+                    "L15"
+                  ],
+                  [
+                    "L16"
+                  ]
+                ],
+                "repeat": 1
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "label": "What it cost",
+            "cue": "The losses reach people.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "kelp",
+                  "food",
+                  "abalone",
+                  "abalone_fishery",
+                  "urchin_fishery"
+                ],
+                "frame": "right",
+                "maxZoom": 1.6
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "kelp",
+                  "food",
+                  "abalone",
+                  "abalone_fishery",
+                  "urchin_fishery"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L13",
+                  "L17",
+                  "L19",
+                  "L20"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "abalone": "down",
+                "abalone_fishery": "down",
+                "food": "down",
+                "kelp": "down",
+                "urchin_fishery": "down"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L13"
+                  ],
+                  [
+                    "L17",
+                    "L20"
+                  ],
+                  [
+                    "L19"
+                  ]
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "cards",
+                "title": "What it cost",
+                "items": [
+                  {
+                    "title": "Over 90% of the canopy",
+                    "sub": "Along more than 350 km of coast."
+                  },
+                  {
+                    "title": "About 80% of the abalone",
+                    "sub": "The mass die-off of 2017."
+                  },
+                  {
+                    "title": "Two fisheries",
+                    "sub": "Worth an estimated $44 million and $3 million."
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "RB",
+                    "pages": "1"
+                  }
+                ]
+              },
+              {
+                "type": "caption"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S5",
+        "title": "Ways back",
+        "headline": "Fewer urchins, or more stars, could take pressure off the kelp.",
+        "notes": "- Cooler water alone is unlikely to be enough while urchins graze this hard (McPherson et al., 2021, p. 6).\n- Bringing back the stars may be a key step (Galloway et al., 2023, abstract). That rests on experiments and a model, not on a reef where it has been done.",
+        "sources": [],
+        "steps": [
+          {
+            "id": "1",
+            "label": "Remove purple urchins",
+            "cue": "Fewer urchins, less grazing, more kelp.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "removal",
+                  "urchins",
+                  "grazing",
+                  "kelp"
+                ],
+                "maxZoom": 1.8
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "removal",
+                  "urchins",
+                  "grazing",
+                  "kelp"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L21",
+                  "L11",
+                  "L12"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "grazing": "down",
+                "kelp": "up",
+                "removal": "up",
+                "urchins": "down"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L21"
+                  ],
+                  [
+                    "L11"
+                  ],
+                  [
+                    "L12"
+                  ]
+                ],
+                "tone": "relief"
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "label": "Bring back the stars",
+            "cue": "The predator returns.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "return_stars",
+                  "stars",
+                  "urchins",
+                  "grazing",
+                  "kelp",
+                  "removal"
+                ],
+                "maxZoom": 1.8
+              },
+              "variables": {
+                "base": "dim",
+                "focus": [
+                  "removal"
+                ],
+                "active": [
+                  "return_stars",
+                  "stars",
+                  "urchins",
+                  "grazing",
+                  "kelp"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "focus": [
+                  "L21"
+                ],
+                "active": [
+                  "L22",
+                  "L7",
+                  "L11",
+                  "L12"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "grazing": "down",
+                "kelp": "up",
+                "removal": "up",
+                "return_stars": "up",
+                "stars": "up",
+                "urchins": "down"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L22"
+                  ],
+                  [
+                    "L7"
+                  ],
+                  [
+                    "L11"
+                  ],
+                  [
+                    "L12"
+                  ]
+                ],
+                "tone": "relief"
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "label": "Close",
+            "cue": "Hold on the closing line.",
+            "map": {
+              "opacity": 0.45,
+              "labels": "none",
+              "ambient": {
+                "from": [
+                  "removal"
+                ],
+                "tone": "relief",
+                "every": [
+                  2,
+                  4
+                ],
+                "hops": [
+                  3,
+                  4
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "statement",
+                "lines": [
+                  "Lose a predator.",
+                  "Warm the water.",
+                  "Lose a forest."
+                ],
+                "style": "closing"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "assets": {}
+}

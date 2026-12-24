@@ -119,12 +119,17 @@ export class Chrome {
   }
 
   /** Starts the browser at `executable` with a page of `width` × `height` CSS pixels. */
-  static async launch(executable: string, size = { width: 1920, height: 1080 }): Promise<Chrome> {
+  static async launch(
+    executable: string,
+    size = { width: 1920, height: 1080 },
+    switches: readonly string[] = [],
+  ): Promise<Chrome> {
     const profile = mkdtempSync(join(tmpdir(), 'loopweft-chrome-'));
     const child = spawn(
       executable,
       [
         ...QUIET_SWITCHES,
+        ...switches,
         `--window-size=${size.width},${size.height}`,
         `--user-data-dir=${profile}`,
         '--remote-debugging-pipe',

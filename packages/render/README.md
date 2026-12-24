@@ -37,6 +37,12 @@ The browser part, animated with `@loopweft/motion`:
 - **`render.css`** (`@loopweft/render/render.css`): the styles, scoped to the stage, coloured from the theme's
   tokens.
 
+**`@loopweft/render/cinematic`** (apart from the main entry because it brings Three.js): `cinematicMap`
+gives a `StoryView` a map in three dimensions, from the same `resolveMap`, `schedule`, `ambientWalker` and label
+placement as `MapView`. `rules.ts` stages any map (camera, depth, strands), `view.ts` plays the steps, `scene.ts`
+draws one moment with WebGL 2. `StoryView.setMap` swaps it with the flat map at the step on show, and the flat map
+takes over if it fails or its graphics chip goes; see [docs/cinematic.md](../../docs/cinematic.md).
+
 Pause, Skip and low-power mode reach everything through the `Motion` that plays it.
 
 Ported from the polycrisis deck (`src/map/graph.ts`, `loops.ts`, `resolve.ts`, `choreo.ts`, `map-view.ts`,

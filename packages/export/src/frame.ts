@@ -16,6 +16,11 @@ export interface FrameOptions {
   scale: number;
   /** The part of the stage to draw (default: all of it). */
   crop?: Box;
+  /**
+   * The map's own picture, where the stage draws it on a canvas (the 3D map), which a copy of the page's
+   * elements cannot carry: it goes under the rest of the stage, in place of the stage's background.
+   */
+  under?: HTMLCanvasElement;
 }
 
 /** The stage's size in stage pixels (@loopweft/layout's STAGE). */
@@ -71,15 +76,35 @@ export function frameDocument(viewport: Element, styles: string, options: FrameO
   const crop = options.crop ?? { x: 0, y: 0, w: STAGE_SIZE.w, h: STAGE_SIZE.h };
   const width = Math.round(crop.w * options.scale);
   const height = Math.round(crop.h * options.scale);
-  const html = new XMLSerializer().serializeToString(pinnedCopy(viewport));
+  const copy = pinnedCopy(viewport);
+  let css = styles;
+  if (options.under) {
+    for (const canvas of copy.querySelectorAll('canvas')) canvas.remove();
+    css += '.lw-viewport,.lw-stage{background:none !important}.lw-stage .layer-bg{display:none !important}';
+  }
+  const html = new XMLSerializer().serializeToString(copy);
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${crop.x} ${crop.y} ${crop.w} ${crop.h}">`,
     `<foreignObject x="0" y="0" width="${STAGE_SIZE.w}" height="${STAGE_SIZE.h}">`,
     `<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${STAGE_SIZE.w}px;height:${STAGE_SIZE.h}px;overflow:hidden">`,
-    `<style>${escapeXmlText(styles)}</style>`,
+    `<style>${escapeXmlText(css)}</style>`,
     html,
     '</div></foreignObject></svg>',
   ].join('');
+}
+
+/** The part of the map's picture a frame shows, at the frame's size. */
+function pictureUnder(picture: HTMLCanvasElement, options: FrameOptions, doc: Document): HTMLCanvasElement {
+  const crop = options.crop ?? { x: 0, y: 0, ...STAGE_SIZE };
+  const made = doc.createElement('canvas');
+  made.width = Math.round(crop.w * options.scale);
+  made.height = Math.round(crop.h * options.scale);
+  const context = made.getContext('2d');
+  if (!context) throw new Error('This browser gives no canvas to draw on.');
+  const k = picture.width / STAGE_SIZE.w;
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(picture, crop.x * k, crop.y * k, crop.w * k, crop.h * k, 0, 0, made.width, made.height);
+  return made;
 }
 
 /**
@@ -91,8 +116,10 @@ export async function drawFrame(
   styles: string,
   options: FrameOptions,
 ): Promise<HTMLCanvasElement> {
-  const svg = frameDocument(viewport, styles, options);
   const doc = viewport.ownerDocument;
+  // A canvas drawn by WebGL is only sure to hold its picture until the browser's next turn: copied at once.
+  const under = options.under ? pictureUnder(options.under, options, doc) : null;
+  const svg = frameDocument(viewport, styles, options);
   const img = doc.createElement('img');
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await img.decode();
@@ -104,6 +131,7 @@ export async function drawFrame(
   // --disable-gpu.
   const context = canvas.getContext('2d');
   if (!context) throw new Error('This browser gives no canvas to draw on.');
+  if (under) context.drawImage(under, 0, 0);
   context.drawImage(img, 0, 0);
   return canvas;
 }

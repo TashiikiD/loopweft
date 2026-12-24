@@ -10,7 +10,7 @@ import {
   type PictureTarget,
   picturesFor,
 } from '@loopweft/export';
-import { type Project, plural, serializeProject, stepKey } from '@loopweft/model';
+import { type Project, plural, serializeProject, stepKey, withMapStyle } from '@loopweft/model';
 import {
   Alert,
   Button,
@@ -32,6 +32,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useStudio, useStudioStore } from '../context.tsx';
 import { chooseSaveTarget, PNG_FILE, SVG_FILE, ZIP_FILE } from '../state/files.ts';
 import type { Engine } from './engine.ts';
+import { MapStyleChoice, useMapStyle } from './map-style.tsx';
 
 const megabytes = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
 
@@ -71,7 +72,7 @@ interface Made {
   width: number;
   height: number;
   bytes: number;
-  /** An SVG's notes: what some editors leave out, and anything drawn approximately. */
+  /** What to know about it: what some editors leave out of an SVG, how a 3D map was drawn. */
   notes: string[];
 }
 
@@ -84,6 +85,7 @@ export function PicturesCard({ engine }: PicturesCardProps) {
   const [step, setStep] = useState<string | null>(steps[0]?.value ?? null);
   const [scale, setScale] = useState<'1' | '2'>('1');
   const [trim, setTrim] = useState(false);
+  const map = useMapStyle(project);
   const [categoryWords, setCategoryWords] = useState(false);
   const [office, setOffice] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number; key?: string } | null>(null);
@@ -103,7 +105,8 @@ export function PicturesCard({ engine }: PicturesCardProps) {
         : { kind: 'step', step: chosenStep as string };
 
   const run = async () => {
-    const now = store.getState().project;
+    const open = store.getState().project;
+    const now = format === 'png' ? withMapStyle(open, map.style) : open;
     const job: PictureJob = {
       format,
       target: target(),
@@ -270,6 +273,22 @@ export function PicturesCard({ engine }: PicturesCardProps) {
             </Group>
           </Radio.Group>
         )}
+        {format === 'png' ? (
+          <MapStyleChoice
+            project={project}
+            name="picture-map"
+            value={map.style}
+            onChange={map.choose}
+            description="Drawn by this computer’s graphics chip."
+            disabled={busy}
+          />
+        ) : (
+          map.own === '3d' && (
+            <Text size="sm" c="dimmed">
+              A drawing shows the map flat: its 3D look is for presenting, HTML, PNG and video.
+            </Text>
+          )
+        )}
         <Checkbox
           checked={categoryWords}
           onChange={(e) => setCategoryWords(e.currentTarget.checked)}
@@ -317,7 +336,10 @@ export function PicturesCard({ engine }: PicturesCardProps) {
               {made.width} × {made.height}, {megabytes(made.bytes)}.
             </Text>
             {made.notes.length > 0 && (
-              <Alert color="blue" title="To know about this drawing">
+              <Alert
+                color="blue"
+                title={`To know about this ${made.format === 'png' ? 'picture' : 'drawing'}`}
+              >
                 <List size="sm">
                   {made.notes.map((note) => (
                     <List.Item key={note}>{note}</List.Item>

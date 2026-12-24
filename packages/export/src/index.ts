@@ -51,7 +51,7 @@ export {
   stepFileName,
   TRIM_MARGIN,
 } from './pictures.ts';
-export { ExportStage, loadFonts } from './stage.ts';
+export { CHIP_NOTE, ExportStage, type ExportStageOptions, FLAT_NOTE, loadFonts } from './stage.ts';
 export { NOTES as SVG_NOTES } from './svg/flatten.ts';
 export { videoSupport } from './video/encode.ts';
 export { changedRect, GIF_FPS, GIF_HEAD, GIF_SIZE, GIF_WARNING_BYTES, GifWriter } from './video/gif.ts';

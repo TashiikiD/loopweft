@@ -86,6 +86,8 @@ export function mapKey(e: KeyInput, role: Role): KeyAction | null {
       return show({ type: 'toggleLowPower' });
     case 'c':
       return show({ type: 'toggleCategoryWords' });
+    case 'm':
+      return show({ type: 'toggleMapStyle' });
   }
 
   if (role === 'presenter') {

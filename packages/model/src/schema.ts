@@ -105,6 +105,12 @@ export const ThemeSchema = z
       .enum(['cinematic-dark', 'light', 'high-contrast'])
       .default('cinematic-dark')
       .describe('The look the map is drawn in.'),
+    mapStyle: z
+      .enum(['flat', '3d'])
+      .optional()
+      .describe(
+        'How the map is drawn when the story is presented, or exported as HTML, PNG or video: `flat`, or `3d`, in three dimensions (on the cinematic-dark base only). Absent: flat. Depth is staging, never data.',
+      ),
     palette: IdSchema.optional().describe(
       `The palette for categories that name no colour of their own: a preset (${PALETTE_IDS.join(', ')}) or the id of one of \`palettes\`. Absent: loopweft.`,
     ),

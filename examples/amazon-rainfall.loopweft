@@ -1,0 +1,2624 @@
+{
+  "$schema": "https://tashiikid.github.io/loopweft/schema/v1.json",
+  "format": "loopweft",
+  "version": 1,
+  "meta": {
+    "title": "The forest that makes its own rain: how the Amazon could tip",
+    "description": "How warming, drought, fire and clearing could push the Amazon forest past a tipping point, and what holds it back; drawn from six studies. A qualitative map: links say which way an effect goes, not how large or how likely it is."
+  },
+  "theme": {
+    "base": "cinematic-dark"
+  },
+  "types": {
+    "categories": [
+      {
+        "id": "climate",
+        "name": "Global climate",
+        "colour": "#F5A873"
+      },
+      {
+        "id": "water",
+        "name": "Rain and water",
+        "colour": "#7CC4F8"
+      },
+      {
+        "id": "forest",
+        "name": "Forest",
+        "colour": "#5FD3A2"
+      },
+      {
+        "id": "land",
+        "name": "Land use and fire",
+        "colour": "#F2857D"
+      },
+      {
+        "id": "people",
+        "name": "People and economy",
+        "colour": "#F6D36C"
+      },
+      {
+        "id": "responses",
+        "name": "Responses",
+        "colour": "#B5EB86"
+      }
+    ],
+    "roles": [
+      {
+        "id": "pressure",
+        "name": "Pressure",
+        "shape": "square"
+      },
+      {
+        "id": "shock",
+        "name": "Shock",
+        "shape": "circle"
+      },
+      {
+        "id": "state",
+        "name": "State of the system",
+        "shape": "hexagon"
+      },
+      {
+        "id": "benefit",
+        "name": "What people rely on",
+        "shape": "diamond"
+      },
+      {
+        "id": "response",
+        "name": "Response",
+        "shape": "ring",
+        "response": true
+      }
+    ],
+    "linkTypes": [
+      {
+        "id": "unsettled",
+        "name": "Effect not settled",
+        "description": "The source describes effects both ways: whether it helps or harms is not known.",
+        "style": "dotted",
+        "marker": "flag"
+      }
+    ],
+    "fields": [
+      {
+        "id": "basis",
+        "name": "Basis",
+        "kind": "choice",
+        "appliesTo": "links",
+        "options": [
+          {
+            "id": "source",
+            "name": "Stated",
+            "description": "The cited source describes this link."
+          },
+          {
+            "id": "reading",
+            "name": "Reading",
+            "description": "Our reading: put together from what the cited source says, which does not state it as one link."
+          }
+        ]
+      }
+    ]
+  },
+  "variables": [
+    {
+      "id": "emissions",
+      "label": "Greenhouse gas emissions",
+      "mapLabel": "Greenhouse gas\nemissions",
+      "category": "climate",
+      "role": "pressure",
+      "definition": "Greenhouse gases released worldwide, including from clearing and burning forest.",
+      "citations": []
+    },
+    {
+      "id": "warming",
+      "label": "Global warming",
+      "mapLabel": "Global\nwarming",
+      "category": "climate",
+      "role": "pressure",
+      "definition": "The rise in global temperature above pre-industrial levels.",
+      "citations": []
+    },
+    {
+      "id": "heat",
+      "label": "Dry-season temperature",
+      "mapLabel": "Dry-season\ntemperature",
+      "category": "climate",
+      "role": "pressure",
+      "definition": "How hot the Amazon gets in its dry season.",
+      "citations": []
+    },
+    {
+      "id": "evaporation",
+      "label": "Water released by the forest",
+      "mapLabel": "Water released\nby the forest",
+      "category": "water",
+      "role": "state",
+      "definition": "Evapotranspiration: water the forest returns to the air.",
+      "citations": []
+    },
+    {
+      "id": "moisture",
+      "label": "Moisture carried across the basin",
+      "mapLabel": "Moisture carried\nacross the basin",
+      "category": "water",
+      "role": "state",
+      "definition": "Water vapour flowing westward over the Amazon, part of it recycled by the forest.",
+      "citations": []
+    },
+    {
+      "id": "rain",
+      "label": "Annual rainfall in the Amazon",
+      "mapLabel": "Annual\nrainfall",
+      "category": "water",
+      "role": "state",
+      "definition": "How much rain falls on the forest in a year.",
+      "size": "large",
+      "citations": []
+    },
+    {
+      "id": "seasonality",
+      "label": "Rainfall seasonality",
+      "mapLabel": "Rainfall\nseasonality",
+      "category": "water",
+      "role": "pressure",
+      "definition": "How deep the water shortfall of the dry season becomes.",
+      "citations": []
+    },
+    {
+      "id": "dry_season",
+      "label": "Dry season length",
+      "mapLabel": "Dry season\nlength",
+      "category": "water",
+      "role": "pressure",
+      "definition": "How many months the dry season lasts.",
+      "citations": []
+    },
+    {
+      "id": "drought",
+      "label": "Extreme droughts",
+      "mapLabel": "Extreme\ndroughts",
+      "category": "water",
+      "role": "shock",
+      "definition": "How often and how widely extreme droughts strike.",
+      "citations": []
+    },
+    {
+      "id": "stress",
+      "label": "Water stress on trees",
+      "mapLabel": "Water stress\non trees",
+      "category": "forest",
+      "role": "pressure",
+      "definition": "How far trees run short of water.",
+      "size": "large",
+      "citations": []
+    },
+    {
+      "id": "mortality",
+      "label": "Tree deaths",
+      "mapLabel": "Tree\ndeaths",
+      "category": "forest",
+      "role": "shock",
+      "definition": "How many trees die each year.",
+      "citations": []
+    },
+    {
+      "id": "forest",
+      "label": "Amazon forest cover",
+      "mapLabel": "Amazon\nforest cover",
+      "category": "forest",
+      "role": "state",
+      "definition": "How much of the Amazon is standing forest.",
+      "size": "large",
+      "citations": []
+    },
+    {
+      "id": "degraded",
+      "label": "Degraded forest",
+      "mapLabel": "Degraded\nforest",
+      "category": "forest",
+      "role": "state",
+      "definition": "Standing forest damaged by drought, fire, logging and edge effects.",
+      "citations": []
+    },
+    {
+      "id": "species",
+      "label": "Tree species diversity",
+      "mapLabel": "Tree species\ndiversity",
+      "category": "forest",
+      "role": "state",
+      "definition": "How many kinds of tree the forest holds.",
+      "citations": []
+    },
+    {
+      "id": "resilience",
+      "label": "Forest resilience",
+      "mapLabel": "Forest\nresilience",
+      "category": "forest",
+      "role": "state",
+      "definition": "The forest’s ability to stay forest despite disturbance.",
+      "size": "large",
+      "citations": []
+    },
+    {
+      "id": "carbon",
+      "label": "Carbon stored in the forest",
+      "mapLabel": "Carbon stored\nin the forest",
+      "category": "forest",
+      "role": "benefit",
+      "definition": "Carbon held in the Amazon’s trees and soils.",
+      "citations": []
+    },
+    {
+      "id": "roads",
+      "label": "Roads into the forest",
+      "mapLabel": "Roads into\nthe forest",
+      "category": "land",
+      "role": "pressure",
+      "definition": "How far roads reach into the forest.",
+      "citations": []
+    },
+    {
+      "id": "clearing",
+      "label": "Deforestation",
+      "mapLabel": "Deforestation",
+      "category": "land",
+      "role": "pressure",
+      "definition": "Forest cleared for other uses.",
+      "size": "large",
+      "citations": []
+    },
+    {
+      "id": "logging",
+      "label": "Logging and forest edges",
+      "mapLabel": "Logging and\nforest edges",
+      "category": "land",
+      "role": "pressure",
+      "definition": "Logging, and forest exposed at the edges of clearings.",
+      "citations": []
+    },
+    {
+      "id": "fire",
+      "label": "Forest fires",
+      "mapLabel": "Forest\nfires",
+      "category": "land",
+      "role": "shock",
+      "definition": "How much forest burns.",
+      "size": "large",
+      "citations": []
+    },
+    {
+      "id": "grasses",
+      "label": "Flammable invasive grasses",
+      "mapLabel": "Flammable\ninvasive grasses",
+      "category": "land",
+      "role": "pressure",
+      "definition": "Grasses that move into burnt, open forest and burn easily.",
+      "citations": []
+    },
+    {
+      "id": "farm_income",
+      "label": "Farm income in the southern Amazon",
+      "mapLabel": "Farm income in the\nsouthern Amazon",
+      "category": "people",
+      "role": "benefit",
+      "definition": "What agriculture earns in the southern Brazilian Amazon.",
+      "citations": []
+    },
+    {
+      "id": "downwind_rain",
+      "label": "Rain for the rest of South America",
+      "mapLabel": "Rain for the rest\nof South America",
+      "category": "people",
+      "role": "benefit",
+      "definition": "Rain that falls beyond the Amazon from moisture that crossed it.",
+      "citations": []
+    },
+    {
+      "id": "livelihoods",
+      "label": "Indigenous and local livelihoods",
+      "mapLabel": "Indigenous and\nlocal livelihoods",
+      "category": "people",
+      "role": "benefit",
+      "definition": "The livelihoods and lifeways of Indigenous peoples and local communities.",
+      "citations": []
+    },
+    {
+      "id": "knowledge",
+      "label": "Ecological knowledge",
+      "mapLabel": "Ecological\nknowledge",
+      "category": "people",
+      "role": "state",
+      "definition": "What Indigenous peoples and local communities know about living with and managing the forest.",
+      "citations": []
+    },
+    {
+      "id": "territories",
+      "label": "Protected areas and Indigenous territories",
+      "mapLabel": "Protected areas and\nIndigenous territories",
+      "category": "responses",
+      "role": "response",
+      "definition": "Forest under strong protection or Indigenous governance.",
+      "citations": []
+    },
+    {
+      "id": "restoration",
+      "label": "Forest restoration",
+      "mapLabel": "Forest\nrestoration",
+      "category": "responses",
+      "role": "response",
+      "definition": "Bringing forest back on cleared and degraded land.",
+      "citations": []
+    },
+    {
+      "id": "cuts",
+      "label": "Cutting global emissions",
+      "mapLabel": "Cutting global\nemissions",
+      "category": "responses",
+      "role": "response",
+      "definition": "Worldwide action to stop greenhouse gas emissions.",
+      "citations": []
+    }
+  ],
+  "links": [
+    {
+      "id": "L1",
+      "from": "emissions",
+      "to": "warming",
+      "sign": "+",
+      "rationale": "Global warming intensifies with greenhouse gas emissions.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "560",
+          "note": "Fig. 3"
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "from": "warming",
+      "to": "heat",
+      "sign": "+",
+      "rationale": "The dry season has warmed by about 0.27 °C a decade since the early 1980s.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "556"
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "from": "warming",
+      "to": "drought",
+      "sign": "+",
+      "rationale": "Most models agree that droughts will grow longer and more intense, and hot droughts more common.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "559"
+        }
+      ]
+    },
+    {
+      "id": "L4",
+      "from": "warming",
+      "to": "seasonality",
+      "sign": "+",
+      "rationale": "Models agree that rainfall will become more seasonal in the east and south.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "556"
+        }
+      ]
+    },
+    {
+      "id": "L5",
+      "from": "warming",
+      "to": "dry_season",
+      "sign": "+",
+      "rationale": "Consecutive dry days are projected to rise by 10 to 30 days by 2050.",
+      "fields": {
+        "basis": "reading"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "556"
+        }
+      ]
+    },
+    {
+      "id": "L6",
+      "from": "heat",
+      "to": "stress",
+      "sign": "+",
+      "rationale": "Hotter air draws more water from trees and exposes them to water stress.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "556"
+        }
+      ]
+    },
+    {
+      "id": "L7",
+      "from": "forest",
+      "to": "evaporation",
+      "sign": "+",
+      "rationale": "Forest returns water to the air; losing it cuts local evapotranspiration.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "Z",
+          "pages": "2",
+          "note": "Fig. 1"
+        },
+        {
+          "source": "LN"
+        }
+      ]
+    },
+    {
+      "id": "L8",
+      "from": "evaporation",
+      "to": "moisture",
+      "sign": "+",
+      "rationale": "Evapotranspiration partly maintains the flow of moisture to the west.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "559"
+        },
+        {
+          "source": "Z",
+          "pages": "2",
+          "note": "Fig. 1"
+        }
+      ]
+    },
+    {
+      "id": "L9",
+      "from": "moisture",
+      "to": "rain",
+      "sign": "+",
+      "rationale": "The forest contributes up to half of the region’s rain.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "555"
+        },
+        {
+          "source": "T",
+          "pages": "1"
+        },
+        {
+          "source": "LN"
+        }
+      ]
+    },
+    {
+      "id": "L10",
+      "from": "moisture",
+      "to": "downwind_rain",
+      "sign": "+",
+      "rationale": "The forest is crucial for the moisture supply of South America, as far as the La Plata basin.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "555"
+        },
+        {
+          "source": "LN"
+        }
+      ]
+    },
+    {
+      "id": "L11",
+      "from": "forest",
+      "to": "dry_season",
+      "sign": "-",
+      "rationale": "Models suggest a longer dry season after deforestation.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "LN"
+        }
+      ]
+    },
+    {
+      "id": "L12",
+      "from": "rain",
+      "to": "stress",
+      "sign": "-",
+      "rationale": "Annual rainfall is one of five critical drivers of water stress; below about 1,000 mm forest becomes rare.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "560"
+        }
+      ]
+    },
+    {
+      "id": "L13",
+      "from": "seasonality",
+      "to": "stress",
+      "sign": "+",
+      "rationale": "The depth of the dry-season shortfall is a critical driver of water stress.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "560"
+        }
+      ]
+    },
+    {
+      "id": "L14",
+      "from": "dry_season",
+      "to": "stress",
+      "sign": "+",
+      "rationale": "The length of the dry season is a critical driver of water stress.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "560"
+        }
+      ]
+    },
+    {
+      "id": "L15",
+      "from": "drought",
+      "to": "stress",
+      "sign": "+",
+      "rationale": "Extreme droughts expose trees to water stress.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "559–560"
+        }
+      ]
+    },
+    {
+      "id": "L16",
+      "from": "drought",
+      "to": "fire",
+      "sign": "+",
+      "rationale": "Hot droughts create conditions for large, destructive fires.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "559"
+        },
+        {
+          "source": "BR",
+          "pages": "Abstract"
+        }
+      ]
+    },
+    {
+      "id": "L17",
+      "from": "drought",
+      "to": "degraded",
+      "sign": "+",
+      "rationale": "Counting repeated extreme droughts, 38% of the forest could be degraded.",
+      "fields": {
+        "basis": "reading"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557"
+        }
+      ]
+    },
+    {
+      "id": "L18",
+      "from": "stress",
+      "to": "mortality",
+      "sign": "+",
+      "rationale": "More intense water stress may cause widespread tree death.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "560",
+          "note": "Fig. 3"
+        }
+      ]
+    },
+    {
+      "id": "L19",
+      "from": "mortality",
+      "to": "forest",
+      "sign": "-",
+      "rationale": "Water stress and forest loss can feed each other through tree death.",
+      "fields": {
+        "basis": "reading"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "560",
+          "note": "Fig. 3"
+        }
+      ]
+    },
+    {
+      "id": "L20",
+      "from": "mortality",
+      "to": "carbon",
+      "sign": "-",
+      "rationale": "Rising tree mortality is reducing carbon storage in most monitored sites.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557"
+        }
+      ]
+    },
+    {
+      "id": "L21",
+      "from": "forest",
+      "to": "carbon",
+      "sign": "+",
+      "rationale": "The forest stores as much carbon as 15 to 20 years of global CO₂ emissions.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "555"
+        }
+      ]
+    },
+    {
+      "id": "L22",
+      "from": "fire",
+      "to": "mortality",
+      "sign": "+",
+      "rationale": "In a severe drought, deaths from fire rose by 226% and 462% in the two burning experiments.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "BR",
+          "pages": "Abstract"
+        }
+      ]
+    },
+    {
+      "id": "L23",
+      "from": "fire",
+      "to": "degraded",
+      "sign": "+",
+      "rationale": "Fires in the understory are one of the main causes of degraded forest.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557"
+        }
+      ]
+    },
+    {
+      "id": "L24",
+      "from": "fire",
+      "to": "grasses",
+      "sign": "+",
+      "rationale": "Burnt forest edges were widely invaded by flammable grasses.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "BR",
+          "pages": "Abstract"
+        },
+        {
+          "source": "F",
+          "pages": "561"
+        }
+      ]
+    },
+    {
+      "id": "L25",
+      "from": "grasses",
+      "to": "fire",
+      "sign": "+",
+      "rationale": "Flammable grasses keep opened forest burning.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "561"
+        }
+      ]
+    },
+    {
+      "id": "L26",
+      "from": "fire",
+      "to": "emissions",
+      "sign": "+",
+      "rationale": "Fires burning larger areas emit more carbon.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557"
+        }
+      ]
+    },
+    {
+      "id": "L27",
+      "from": "roads",
+      "to": "clearing",
+      "sign": "+",
+      "rationale": "Road networks bring illegal activities and more deforestation.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557"
+        }
+      ]
+    },
+    {
+      "id": "L28",
+      "from": "roads",
+      "to": "logging",
+      "sign": "+",
+      "rationale": "Road networks bring more logging.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557"
+        }
+      ]
+    },
+    {
+      "id": "L29",
+      "from": "roads",
+      "to": "fire",
+      "sign": "+",
+      "rationale": "Road networks spread fire into the core of the forest.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557"
+        }
+      ]
+    },
+    {
+      "id": "L30",
+      "from": "roads",
+      "to": "knowledge",
+      "sign": "-",
+      "rationale": "Languages, and the knowledge they carry, are being lost, mostly because of road building.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "558"
+        }
+      ]
+    },
+    {
+      "id": "L31",
+      "from": "clearing",
+      "to": "forest",
+      "sign": "-",
+      "rationale": "The Amazon has already lost 13% of its original forest.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "560"
+        }
+      ]
+    },
+    {
+      "id": "L32",
+      "from": "clearing",
+      "to": "emissions",
+      "sign": "+",
+      "rationale": "Deforestation adds to greenhouse gas emissions.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "560",
+          "note": "Fig. 3"
+        }
+      ]
+    },
+    {
+      "id": "L33",
+      "from": "clearing",
+      "to": "drought",
+      "sign": "+",
+      "conditional": true,
+      "rationale": "Drought regimes are intensifying, possibly because of deforestation.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557"
+        }
+      ]
+    },
+    {
+      "id": "L34",
+      "from": "clearing",
+      "to": "logging",
+      "sign": "+",
+      "rationale": "Clearing exposes the edges of the forest that remains.",
+      "fields": {
+        "basis": "reading"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557"
+        }
+      ]
+    },
+    {
+      "id": "L35",
+      "from": "clearing",
+      "to": "species",
+      "sign": "-",
+      "rationale": "Half of Amazonian tree species may be threatened by 2050 by climate change, deforestation and degradation.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "558"
+        }
+      ]
+    },
+    {
+      "id": "L36",
+      "from": "warming",
+      "to": "species",
+      "sign": "-",
+      "rationale": "Climate change is one of the threats to half of Amazonian tree species.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "558"
+        }
+      ]
+    },
+    {
+      "id": "L37",
+      "from": "logging",
+      "to": "degraded",
+      "sign": "+",
+      "rationale": "Logging and edge effects degrade the forest that remains.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557"
+        }
+      ]
+    },
+    {
+      "id": "L38",
+      "from": "logging",
+      "to": "fire",
+      "sign": "+",
+      "rationale": "Logging and edge effects can make a patch of forest more flammable.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "562"
+        }
+      ]
+    },
+    {
+      "id": "L39",
+      "from": "species",
+      "to": "resilience",
+      "sign": "+",
+      "rationale": "Many kinds of tree raise resilience: some survive what kills others.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "558"
+        }
+      ]
+    },
+    {
+      "id": "L40",
+      "from": "knowledge",
+      "to": "resilience",
+      "sign": "+",
+      "rationale": "Losing ecological knowledge undermines the management that keeps the forest resilient.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "558"
+        }
+      ]
+    },
+    {
+      "id": "L41",
+      "from": "emissions",
+      "to": "resilience",
+      "sign": "?",
+      "type": "unsettled",
+      "rationale": "More CO₂ may make the forest more resilient in some places, and less so across the region, where less moisture would flow. How the forest responds is still poorly understood.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "559"
+        }
+      ]
+    },
+    {
+      "id": "L42",
+      "from": "resilience",
+      "to": "forest",
+      "sign": "+",
+      "rationale": "A resilient forest stays forest when disturbed; one that loses resilience may not.",
+      "fields": {
+        "basis": "reading"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "556"
+        }
+      ]
+    },
+    {
+      "id": "L43",
+      "from": "rain",
+      "to": "farm_income",
+      "sign": "+",
+      "rationale": "Less rain over large areas costs farms more than clearing gains them.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "LF",
+          "pages": "1"
+        }
+      ]
+    },
+    {
+      "id": "L44",
+      "from": "forest",
+      "to": "livelihoods",
+      "sign": "+",
+      "rationale": "Losing forest would harm the livelihoods and lifeways of Indigenous peoples and local communities.",
+      "fields": {
+        "basis": "reading"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "555"
+        }
+      ]
+    },
+    {
+      "id": "L45",
+      "from": "territories",
+      "to": "clearing",
+      "sign": "-",
+      "rationale": "Deforestation is among the lowest in the Amazon inside protected areas and Indigenous territories.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557–558"
+        }
+      ]
+    },
+    {
+      "id": "L46",
+      "from": "territories",
+      "to": "fire",
+      "sign": "-",
+      "rationale": "Fire is among the lowest in the Amazon there too.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557–558"
+        }
+      ]
+    },
+    {
+      "id": "L47",
+      "from": "territories",
+      "to": "livelihoods",
+      "sign": "+",
+      "rationale": "Communities defend their territories against illegal clearing.",
+      "fields": {
+        "basis": "reading"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "558"
+        }
+      ]
+    },
+    {
+      "id": "L48",
+      "from": "restoration",
+      "to": "forest",
+      "sign": "+",
+      "rationale": "Restoring at least 5% of the biome would help bring clearing back within a safe limit.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "560"
+        },
+        {
+          "source": "F",
+          "pages": "562"
+        }
+      ]
+    },
+    {
+      "id": "L49",
+      "from": "cuts",
+      "to": "emissions",
+      "sign": "-",
+      "rationale": "Keeping the Amazon resilient depends first on stopping greenhouse gas emissions.",
+      "fields": {
+        "basis": "source"
+      },
+      "citations": [
+        {
+          "source": "F",
+          "pages": "562"
+        }
+      ]
+    }
+  ],
+  "layout": {
+    "positions": {
+      "carbon": {
+        "x": 960,
+        "y": 560
+      },
+      "clearing": {
+        "x": 500,
+        "y": 770
+      },
+      "cuts": {
+        "x": 1960,
+        "y": 800
+      },
+      "degraded": {
+        "x": 980,
+        "y": 890
+      },
+      "downwind_rain": {
+        "x": 820,
+        "y": 170
+      },
+      "drought": {
+        "x": 1590,
+        "y": 760
+      },
+      "dry_season": {
+        "x": 1560,
+        "y": 520
+      },
+      "emissions": {
+        "x": 1780,
+        "y": 930
+      },
+      "evaporation": {
+        "x": 800,
+        "y": 380
+      },
+      "farm_income": {
+        "x": 1370,
+        "y": 180
+      },
+      "fire": {
+        "x": 1260,
+        "y": 960
+      },
+      "forest": {
+        "x": 820,
+        "y": 690
+      },
+      "grasses": {
+        "x": 1530,
+        "y": 1030
+      },
+      "heat": {
+        "x": 1700,
+        "y": 440
+      },
+      "knowledge": {
+        "x": 280,
+        "y": 680
+      },
+      "livelihoods": {
+        "x": 580,
+        "y": 350
+      },
+      "logging": {
+        "x": 700,
+        "y": 890
+      },
+      "moisture": {
+        "x": 1050,
+        "y": 290
+      },
+      "mortality": {
+        "x": 1110,
+        "y": 800
+      },
+      "rain": {
+        "x": 1300,
+        "y": 390
+      },
+      "resilience": {
+        "x": 560,
+        "y": 600
+      },
+      "restoration": {
+        "x": 340,
+        "y": 280
+      },
+      "roads": {
+        "x": 290,
+        "y": 910
+      },
+      "seasonality": {
+        "x": 1520,
+        "y": 270
+      },
+      "species": {
+        "x": 330,
+        "y": 480
+      },
+      "stress": {
+        "x": 1340,
+        "y": 650
+      },
+      "territories": {
+        "x": 110,
+        "y": 800
+      },
+      "warming": {
+        "x": 1800,
+        "y": 610
+      }
+    },
+    "groups": [],
+    "bends": {
+      "L24": 0.3,
+      "L25": 0.3
+    }
+  },
+  "loops": [
+    {
+      "id": "R1",
+      "name": "The forest waters itself",
+      "links": [
+        "L7",
+        "L8",
+        "L9",
+        "L12",
+        "L18",
+        "L19"
+      ],
+      "description": "Forest puts water into the air; it falls as rain, eases water stress and keeps trees alive. Run the other way, losing forest dries what is left.",
+      "caution": "How far this feedback would carry is uncertain; most models find a collapse of the whole forest unlikely this century.",
+      "citations": [
+        {
+          "source": "Z",
+          "pages": "1–2"
+        },
+        {
+          "source": "T",
+          "pages": "1"
+        },
+        {
+          "source": "F",
+          "pages": "560"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "Fire invites fire",
+      "links": [
+        "L24",
+        "L25"
+      ],
+      "description": "Fire opens the forest to flammable grasses, which burn again.",
+      "caution": "How long the grasses last is uncertain.",
+      "citations": [
+        {
+          "source": "BR",
+          "pages": "Abstract"
+        },
+        {
+          "source": "F",
+          "pages": "561"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "Fire feeds the heat",
+      "links": [
+        "L26",
+        "L1",
+        "L3",
+        "L16"
+      ],
+      "description": "Fires emit carbon, which adds to warming and to the hot droughts that let fires spread.",
+      "caution": "The Amazon’s fires are one part of global emissions, not the main one.",
+      "citations": [
+        {
+          "source": "F",
+          "pages": "557"
+        },
+        {
+          "source": "F",
+          "pages": "559–560"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "F",
+      "label": "Flores et al. (2024)",
+      "apa": "Flores, B. M., Montoya, E., Sakschewski, B., Nascimento, N., Staal, A., Betts, R. A., Levis, C., Lapola, D. M., Esquível-Muelbert, A., Jakovac, C., Nobre, C. A., Oliveira, R. S., Borma, L. S., Nian, D., Boers, N., Hecht, S. B., ter Steege, H., Arieira, J., Lucas, I. L., . . . Hirota, M. (2024). Critical transitions in the Amazon forest system. *Nature*, *626*(7999), 555–564. https://doi.org/10.1038/s41586-023-06970-0",
+      "doi": "10.1038/s41586-023-06970-0",
+      "licence": "CC BY 4.0",
+      "summary": "The synthesis most of the map rests on: five drivers of water stress, their possible thresholds and safe limits, and the feedbacks between them (its Fig. 3)."
+    },
+    {
+      "id": "Z",
+      "label": "Zemp et al. (2017)",
+      "apa": "Zemp, D. C., Schleussner, C.-F., Barbosa, H. M. J., Hirota, M., Montade, V., Sampaio, G., Staal, A., Wang-Erlandsson, L., & Rammig, A. (2017). Self-amplified Amazon forest loss due to vegetation-atmosphere feedbacks. *Nature Communications*, *8*(1), Article 14681. https://doi.org/10.1038/ncomms14681",
+      "doi": "10.1038/ncomms14681",
+      "licence": "CC BY 4.0",
+      "summary": "How losing forest cuts evaporation and rain downwind, which can cost more forest."
+    },
+    {
+      "id": "T",
+      "label": "Staal et al. (2020)",
+      "apa": "Staal, A., Fetzer, I., Wang-Erlandsson, L., Bosmans, J. H. C., Dekker, S. C., van Nes, E. H., Rockström, J., & Tuinenburg, O. A. (2020). Hysteresis of tropical forests in the 21st century. *Nature Communications*, *11*(1), Article 4978. https://doi.org/10.1038/s41467-020-18728-7",
+      "doi": "10.1038/s41467-020-18728-7",
+      "licence": "CC BY 4.0",
+      "summary": "The feedback between forest and rainfall across the tropics, strongest in the Amazon."
+    },
+    {
+      "id": "LF",
+      "label": "Leite-Filho et al. (2021)",
+      "apa": "Leite-Filho, A. T., Soares-Filho, B. S., Davis, J. L., Abrahão, G. M., & Börner, J. (2021). Deforestation reduces rainfall and agricultural revenues in the Brazilian Amazon. *Nature Communications*, *12*(1), Article 2591. https://doi.org/10.1038/s41467-021-22840-7",
+      "doi": "10.1038/s41467-021-22840-7",
+      "licence": "CC BY 4.0",
+      "summary": "Clearing, rainfall and farm income in the southern Brazilian Amazon."
+    },
+    {
+      "id": "LN",
+      "label": "Lovejoy and Nobre (2018)",
+      "apa": "Lovejoy, T. E., & Nobre, C. (2018). Amazon tipping point. *Science Advances*, *4*(2), Article eaat2340. https://doi.org/10.1126/sciadv.aat2340",
+      "doi": "10.1126/sciadv.aat2340",
+      "licence": "CC BY-NC",
+      "summary": "The forest makes about half of its own rain; clearing, warming and fire push the same way."
+    },
+    {
+      "id": "BR",
+      "label": "Brando et al. (2014)",
+      "apa": "Brando, P. M., Balch, J. K., Nepstad, D. C., Morton, D. C., Putz, F. E., Coe, M. T., Silvério, D., Macedo, M. N., Davidson, E. A., Nóbrega, C. C., Alencar, A., & Soares-Filho, B. S. (2014). Abrupt increases in Amazonian tree mortality due to drought–fire interactions. *Proceedings of the National Academy of Sciences*, *111*(17), 6347–6352. https://doi.org/10.1073/pnas.1305499111",
+      "doi": "10.1073/pnas.1305499111",
+      "summary": "A long field experiment: fires killed far more trees in a severe drought, and flammable grasses moved in."
+    }
+  ],
+  "story": {
+    "scenes": [
+      {
+        "id": "S1",
+        "title": "The forest that makes its own rain",
+        "notes": "Title. Let the map settle before speaking.",
+        "sources": [],
+        "steps": [
+          {
+            "id": "1",
+            "label": "Title",
+            "cue": "The title over a faint map.",
+            "map": {
+              "opacity": 0.4,
+              "labels": "none",
+              "reveal": {
+                "mode": "bloom",
+                "from": [
+                  "forest"
+                ]
+              },
+              "ambient": {
+                "from": [
+                  "roads",
+                  "warming"
+                ],
+                "tone": "harm",
+                "every": [
+                  2,
+                  4
+                ],
+                "hops": [
+                  2,
+                  4
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "title",
+                "title": "The forest that makes its own rain",
+                "subtitle": "How the Amazon could tip, and what holds it back"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S2",
+        "title": "A forest that waters itself",
+        "headline": "The forest makes up to half of its own rain.",
+        "notes": "- The map: 28 things that rise or fall, from six studies, most of it from one synthesis (Flores et al., 2024).\n- The forest contributes up to half of the region’s rain (Flores et al., 2024, p. 555).\n- R1 can run either way. That is the point of the whole talk.",
+        "sources": [],
+        "steps": [
+          {
+            "id": "1",
+            "label": "The whole map",
+            "cue": "Everything at once; five seconds on the shapes.",
+            "map": {
+              "links": {
+                "base": "dim"
+              }
+            },
+            "overlays": [
+              {
+                "type": "legend"
+              },
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "label": "Forest to rain",
+            "cue": "Follow the water.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "forest",
+                  "evaporation",
+                  "moisture",
+                  "rain"
+                ],
+                "maxZoom": 1.8
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "forest",
+                  "evaporation",
+                  "moisture",
+                  "rain"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L7",
+                  "L8",
+                  "L9"
+                ]
+              },
+              "labels": "focus",
+              "pulses": {
+                "hops": [
+                  [
+                    "L7"
+                  ],
+                  [
+                    "L8"
+                  ],
+                  [
+                    "L9"
+                  ]
+                ],
+                "tone": "relief"
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "label": "And back to the forest",
+            "cue": "The loop closes: rain keeps the trees alive.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "forest",
+                  "evaporation",
+                  "moisture",
+                  "rain",
+                  "stress",
+                  "mortality"
+                ],
+                "maxZoom": 1.8
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "forest",
+                  "evaporation",
+                  "moisture",
+                  "rain",
+                  "stress",
+                  "mortality"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L7",
+                  "L8",
+                  "L9",
+                  "L12",
+                  "L18",
+                  "L19"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "evaporation": "up",
+                "forest": "up",
+                "moisture": "up",
+                "mortality": "down",
+                "rain": "up",
+                "stress": "down"
+              },
+              "loops": [
+                "R1"
+              ],
+              "loopNames": [
+                "R1"
+              ],
+              "pulses": {
+                "hops": [
+                  [
+                    "L7"
+                  ],
+                  [
+                    "L8"
+                  ],
+                  [
+                    "L9"
+                  ],
+                  [
+                    "L12"
+                  ],
+                  [
+                    "L18"
+                  ],
+                  [
+                    "L19"
+                  ]
+                ],
+                "tone": "relief"
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "label": "What rests on it",
+            "cue": "Carbon, rain far away, farms and livelihoods.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "forest",
+                  "carbon",
+                  "livelihoods",
+                  "evaporation",
+                  "moisture",
+                  "downwind_rain",
+                  "rain",
+                  "farm_income"
+                ]
+              },
+              "variables": {
+                "base": "dim",
+                "focus": [
+                  "evaporation",
+                  "moisture",
+                  "rain"
+                ],
+                "active": [
+                  "forest",
+                  "carbon",
+                  "livelihoods",
+                  "downwind_rain",
+                  "farm_income"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L21",
+                  "L44",
+                  "L7",
+                  "L8",
+                  "L10",
+                  "L9",
+                  "L43"
+                ]
+              },
+              "labels": "focus"
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S3",
+        "title": "Five drivers of water stress",
+        "headline": "Each has a possible threshold, and a suggested safe limit.",
+        "notes": "- The five drivers and their numbers are from Flores et al. (2024, pp. 559–560). They call them potential thresholds, and took the most cautious value where confidence was low.\n- Most models agree that a collapse of the whole forest is unlikely this century (p. 562). The risk is in several pressures at once.",
+        "sources": [],
+        "steps": [
+          {
+            "id": "1",
+            "label": "The five drivers",
+            "cue": "Light the five.",
+            "map": {
+              "variables": {
+                "base": "dim",
+                "focus": [
+                  "stress"
+                ],
+                "active": [
+                  "warming",
+                  "rain",
+                  "seasonality",
+                  "dry_season",
+                  "clearing"
+                ]
+              },
+              "links": {
+                "base": "ghost"
+              },
+              "labels": "focus"
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "label": "Safe limits",
+            "cue": "Read one row aloud, not all five.",
+            "map": {
+              "camera": {
+                "frame": "right"
+              },
+              "variables": {
+                "base": "dim",
+                "focus": [
+                  "stress"
+                ],
+                "active": [
+                  "warming",
+                  "rain",
+                  "seasonality",
+                  "dry_season",
+                  "clearing"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "normal": [
+                  "L4",
+                  "L13",
+                  "L5",
+                  "L14",
+                  "L2",
+                  "L6",
+                  "L3",
+                  "L15",
+                  "L12",
+                  "L33",
+                  "L31",
+                  "L11"
+                ]
+              },
+              "labels": "none",
+              "clusters": "dim"
+            },
+            "overlays": [
+              {
+                "type": "cards",
+                "title": "Safe limit and threshold",
+                "items": [
+                  {
+                    "title": "Global warming",
+                    "sub": "1.5 °C; threshold somewhere from 2 to 6 °C"
+                  },
+                  {
+                    "title": "Annual rainfall",
+                    "sub": "1,800 mm; threshold near 1,000 mm"
+                  },
+                  {
+                    "title": "Dry-season shortfall",
+                    "sub": "−350 mm; threshold near −450 mm"
+                  },
+                  {
+                    "title": "Dry season",
+                    "sub": "5 months; threshold near 8 months"
+                  },
+                  {
+                    "title": "Deforestation",
+                    "sub": "10%; threshold near 20%. Now 13%"
+                  }
+                ],
+                "place": "left",
+                "citations": [
+                  {
+                    "source": "F",
+                    "pages": "559–560"
+                  }
+                ]
+              },
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "label": "They all push one way",
+            "cue": "Every driver adds to water stress.",
+            "map": {
+              "variables": {
+                "base": "dim",
+                "focus": [
+                  "heat",
+                  "drought",
+                  "forest"
+                ],
+                "active": [
+                  "stress",
+                  "warming",
+                  "rain",
+                  "seasonality",
+                  "dry_season",
+                  "clearing"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L4",
+                  "L13",
+                  "L5",
+                  "L14",
+                  "L2",
+                  "L6",
+                  "L3",
+                  "L15",
+                  "L12",
+                  "L33",
+                  "L31",
+                  "L11"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "clearing": "up",
+                "drought": "up",
+                "dry_season": "up",
+                "forest": "down",
+                "heat": "up",
+                "rain": "down",
+                "seasonality": "up",
+                "stress": "up",
+                "warming": "up"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L4",
+                    "L5",
+                    "L2",
+                    "L3",
+                    "L31"
+                  ],
+                  [
+                    "L13",
+                    "L14",
+                    "L6",
+                    "L15"
+                  ]
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S4",
+        "title": "How the loss spreads",
+        "headline": "Clearing dries the forest that is left, and fire keeps it open.",
+        "notes": "- Roads come first (Flores et al., 2024, p. 557).\n- In one long experiment, tree deaths from fire rose by 226% and 462% during a severe drought (Brando et al., 2014, abstract).\n- The southeast already emits more carbon than it absorbs (Flores et al., 2024, p. 557).",
+        "sources": [],
+        "steps": [
+          {
+            "id": "1",
+            "label": "It starts with a road",
+            "cue": "Roads bring clearing, logging and fire.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "roads",
+                  "clearing",
+                  "logging",
+                  "fire",
+                  "degraded"
+                ],
+                "maxZoom": 1.8
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "roads",
+                  "clearing",
+                  "logging",
+                  "fire",
+                  "degraded"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L27",
+                  "L34",
+                  "L37",
+                  "L28",
+                  "L38",
+                  "L23",
+                  "L29"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "clearing": "up",
+                "degraded": "up",
+                "fire": "up",
+                "logging": "up",
+                "roads": "up"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L27",
+                    "L28",
+                    "L29"
+                  ],
+                  [
+                    "L34",
+                    "L37",
+                    "L23"
+                  ]
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "label": "The loop runs backwards",
+            "cue": "Less forest, less rain, more stress, less forest.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "clearing",
+                  "forest",
+                  "evaporation",
+                  "moisture",
+                  "rain",
+                  "stress",
+                  "mortality"
+                ],
+                "maxZoom": 1.7
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "clearing",
+                  "forest",
+                  "evaporation",
+                  "moisture",
+                  "rain",
+                  "stress",
+                  "mortality"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L31",
+                  "L7",
+                  "L8",
+                  "L9",
+                  "L12",
+                  "L18",
+                  "L19"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "clearing": "up",
+                "evaporation": "down",
+                "forest": "down",
+                "moisture": "down",
+                "mortality": "up",
+                "rain": "down",
+                "stress": "up"
+              },
+              "loops": [
+                "R1"
+              ],
+              "loopNames": [
+                "R1"
+              ],
+              "pulses": {
+                "hops": [
+                  [
+                    "L31"
+                  ],
+                  [
+                    "L7"
+                  ],
+                  [
+                    "L8"
+                  ],
+                  [
+                    "L9"
+                  ],
+                  [
+                    "L12"
+                  ],
+                  [
+                    "L18"
+                  ],
+                  [
+                    "L19"
+                  ]
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "label": "Fire brings more fire",
+            "cue": "Two more loops: grasses, and heat.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "fire",
+                  "grasses",
+                  "emissions",
+                  "warming",
+                  "drought"
+                ],
+                "maxZoom": 1.7
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "fire",
+                  "grasses",
+                  "emissions",
+                  "warming",
+                  "drought"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L24",
+                  "L25",
+                  "L26",
+                  "L1",
+                  "L3",
+                  "L16"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "drought": "up",
+                "emissions": "up",
+                "fire": "up",
+                "grasses": "up",
+                "warming": "up"
+              },
+              "loops": [
+                "R2",
+                "R3"
+              ],
+              "loopNames": [
+                "R2",
+                "R3"
+              ],
+              "pulses": {
+                "hops": [
+                  [
+                    "L26"
+                  ],
+                  [
+                    "L1"
+                  ],
+                  [
+                    "L3"
+                  ],
+                  [
+                    "L16"
+                  ]
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "label": "All at once",
+            "cue": "The danger is the pressures together.",
+            "map": {
+              "variables": {
+                "base": "dim",
+                "focus": [
+                  "heat",
+                  "seasonality",
+                  "dry_season"
+                ],
+                "active": [
+                  "roads",
+                  "clearing",
+                  "logging",
+                  "fire",
+                  "degraded",
+                  "forest",
+                  "evaporation",
+                  "moisture",
+                  "rain",
+                  "stress",
+                  "mortality",
+                  "grasses",
+                  "emissions",
+                  "warming",
+                  "drought"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L27",
+                  "L34",
+                  "L37",
+                  "L28",
+                  "L38",
+                  "L23",
+                  "L29",
+                  "L7",
+                  "L8",
+                  "L9",
+                  "L12",
+                  "L18",
+                  "L19",
+                  "L24",
+                  "L25",
+                  "L26",
+                  "L1",
+                  "L3",
+                  "L16",
+                  "L4",
+                  "L13",
+                  "L5",
+                  "L14",
+                  "L2",
+                  "L6",
+                  "L15",
+                  "L33",
+                  "L31",
+                  "L11",
+                  "L22",
+                  "L32"
+                ]
+              },
+              "labels": "focus",
+              "loops": [
+                "R1",
+                "R2",
+                "R3"
+              ],
+              "pulses": {
+                "hops": [
+                  [
+                    "L27",
+                    "L3"
+                  ],
+                  [
+                    "L31",
+                    "L16"
+                  ],
+                  [
+                    "L22",
+                    "L7"
+                  ],
+                  [
+                    "L19"
+                  ]
+                ],
+                "tone": "harm"
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S5",
+        "title": "What nobody knows yet",
+        "headline": "Would more CO₂ help the forest cope? The answer is still poorly understood.",
+        "notes": "- The dotted link marked “!” has no sign on purpose: Flores et al. (2024, p. 559) describe effects in both directions.\n- Species and knowledge are clearer: losing either lowers resilience (p. 558).",
+        "sources": [],
+        "steps": [
+          {
+            "id": "1",
+            "label": "An open question",
+            "cue": "Dotted, and marked: nobody knows whether it helps or harms.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "emissions",
+                  "resilience",
+                  "forest"
+                ],
+                "maxZoom": 1.7
+              },
+              "variables": {
+                "base": "dim",
+                "focus": [
+                  "forest"
+                ],
+                "active": [
+                  "emissions",
+                  "resilience"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "focus": [
+                  "L42"
+                ],
+                "active": [
+                  "L41"
+                ]
+              },
+              "labels": "focus"
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              },
+              {
+                "type": "statement",
+                "lines": [
+                  "Dotted: the study describes effects both ways.",
+                  "Resilience may rise in some places and fall across the region."
+                ],
+                "style": "note",
+                "place": "bottom-left",
+                "citations": [
+                  {
+                    "source": "F",
+                    "pages": "559"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "label": "What resilience rests on",
+            "cue": "Many species, and people who know the forest.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "species",
+                  "knowledge",
+                  "resilience",
+                  "forest",
+                  "roads",
+                  "clearing",
+                  "warming"
+                ]
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "species",
+                  "knowledge",
+                  "resilience",
+                  "forest",
+                  "roads",
+                  "clearing",
+                  "warming"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L39",
+                  "L42",
+                  "L40",
+                  "L30",
+                  "L35",
+                  "L36"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "clearing": "up",
+                "forest": "down",
+                "knowledge": "down",
+                "resilience": "down",
+                "roads": "up",
+                "species": "down",
+                "warming": "up"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L30",
+                    "L35",
+                    "L36"
+                  ],
+                  [
+                    "L39",
+                    "L40"
+                  ],
+                  [
+                    "L42"
+                  ]
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S6",
+        "title": "What holds it back",
+        "headline": "End clearing, restore forest and stop emissions: the same loop, turned the right way.",
+        "notes": "- Local and global action are both needed (Flores et al., 2024, pp. 555, 562).\n- Restoring at least 5% of the biome, with large-scale clearing ended, would bring it back to the suggested limit of 10% (p. 560).",
+        "sources": [],
+        "steps": [
+          {
+            "id": "1",
+            "label": "Protect it",
+            "cue": "Protected areas and Indigenous territories.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "territories",
+                  "clearing",
+                  "fire",
+                  "livelihoods",
+                  "forest"
+                ],
+                "maxZoom": 1.7
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "territories",
+                  "clearing",
+                  "fire",
+                  "livelihoods",
+                  "forest"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L45",
+                  "L31",
+                  "L46",
+                  "L47"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "clearing": "down",
+                "fire": "down",
+                "forest": "up",
+                "livelihoods": "up",
+                "territories": "up"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L45",
+                    "L46",
+                    "L47"
+                  ],
+                  [
+                    "L31"
+                  ]
+                ],
+                "tone": "relief"
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "label": "Restore it",
+            "cue": "More forest, and the rain loop turns the right way.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "restoration",
+                  "forest",
+                  "evaporation",
+                  "moisture",
+                  "rain",
+                  "stress",
+                  "mortality"
+                ],
+                "maxZoom": 1.7
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "restoration",
+                  "forest",
+                  "evaporation",
+                  "moisture",
+                  "rain",
+                  "stress",
+                  "mortality"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L48",
+                  "L7",
+                  "L8",
+                  "L9",
+                  "L12",
+                  "L18",
+                  "L19"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "evaporation": "up",
+                "forest": "up",
+                "moisture": "up",
+                "mortality": "down",
+                "rain": "up",
+                "restoration": "up",
+                "stress": "down"
+              },
+              "loops": [
+                "R1"
+              ],
+              "loopNames": [
+                "R1"
+              ],
+              "pulses": {
+                "hops": [
+                  [
+                    "L48"
+                  ],
+                  [
+                    "L7"
+                  ],
+                  [
+                    "L8"
+                  ],
+                  [
+                    "L9"
+                  ],
+                  [
+                    "L12"
+                  ],
+                  [
+                    "L18"
+                  ],
+                  [
+                    "L19"
+                  ]
+                ],
+                "tone": "relief"
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "3",
+            "label": "Cool it",
+            "cue": "The part the Amazon cannot do alone.",
+            "map": {
+              "camera": {
+                "fit": [
+                  "cuts",
+                  "emissions",
+                  "warming",
+                  "drought",
+                  "fire",
+                  "stress"
+                ],
+                "maxZoom": 1.7
+              },
+              "variables": {
+                "base": "dim",
+                "active": [
+                  "cuts",
+                  "emissions",
+                  "warming",
+                  "drought",
+                  "fire",
+                  "stress"
+                ]
+              },
+              "links": {
+                "base": "ghost",
+                "active": [
+                  "L49",
+                  "L1",
+                  "L3",
+                  "L16",
+                  "L15"
+                ]
+              },
+              "labels": "focus",
+              "trends": {
+                "cuts": "up",
+                "drought": "down",
+                "emissions": "down",
+                "fire": "down",
+                "stress": "down",
+                "warming": "down"
+              },
+              "pulses": {
+                "hops": [
+                  [
+                    "L49"
+                  ],
+                  [
+                    "L1"
+                  ],
+                  [
+                    "L3"
+                  ],
+                  [
+                    "L16",
+                    "L15"
+                  ]
+                ],
+                "tone": "relief"
+              }
+            },
+            "overlays": [
+              {
+                "type": "caption"
+              }
+            ]
+          },
+          {
+            "id": "4",
+            "label": "Close",
+            "cue": "Hold on the closing line.",
+            "map": {
+              "opacity": 0.45,
+              "labels": "none",
+              "ambient": {
+                "from": [
+                  "territories",
+                  "cuts"
+                ],
+                "tone": "relief",
+                "every": [
+                  2,
+                  4
+                ],
+                "hops": [
+                  3,
+                  4
+                ]
+              }
+            },
+            "overlays": [
+              {
+                "type": "statement",
+                "lines": [
+                  "Keep the forest.",
+                  "Keep the rain."
+                ],
+                "style": "closing"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "assets": {}
+}

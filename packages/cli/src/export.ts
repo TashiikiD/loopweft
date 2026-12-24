@@ -2,7 +2,8 @@
 // steps or of the whole map, as PDF documents (the slides, the speaker notes, the references), or as video
 // (MP4 or WebM) of its story, or a GIF of a scene or some steps. The files are the Studio's exports, byte for byte: the HTML is the player's page
 // with the project in it; pictures and video are drawn by the export page in the Chrome or Edge on this
-// computer, as the Studio draws them in its own tab.
+// computer, as the Studio draws them in its own tab. Only a map in 3D differs: it is drawn in software here, so
+// that its bytes repeat, and by the graphics chip in the Studio (and here with --graphics-chip).
 import { join } from 'node:path';
 import {
   checkPictureJob,
@@ -27,12 +28,26 @@ import {
   type VideoTarget,
   videoPlan,
 } from '@loopweft/export';
-import { browserForExport, exportInBrowser, nodeFonts } from '@loopweft/export/node';
-import { OpError, plural, serializeProject } from '@loopweft/model';
+import {
+  type BrowserExportOptions,
+  browserForExport,
+  exportInBrowser,
+  nodeFonts,
+} from '@loopweft/export/node';
+import {
+  canBe3d,
+  MAP_STYLES,
+  mapStyleOf,
+  OpError,
+  type Project,
+  plural,
+  serializeProject,
+  withMapStyle,
+} from '@loopweft/model';
 import { exportHtml } from '@loopweft/player';
 import { playerTemplate } from '@loopweft/player/build';
 import type { CommandResult } from './commands.ts';
-import { loadProject } from './support.ts';
+import { loadProject, oneOf } from './support.ts';
 import { alreadyThere, FileOut, FolderOut, notTheProject, publishFile, taken } from './write.ts';
 
 export interface ExportCommandOptions {
@@ -64,6 +79,8 @@ export interface ExportCommandOptions {
   talkTiming?: boolean;
   height?: string;
   fps?: string;
+  mapStyle?: string;
+  graphicsChip?: boolean;
 }
 
 /** Where a long export says how far it has got (a terminal's line, rewritten), if anywhere. */
@@ -100,6 +117,13 @@ export async function exportCommand(
     throw new OpError('--paper is for the PDFs (--pdf).', 'usage');
   if (format !== 'svg' && o.forOffice !== undefined)
     throw new OpError('--for-office is only valid with --svg.', 'usage');
+  if ((format === 'svg' || format === 'pdf') && o.mapStyle !== undefined)
+    throw new OpError(
+      '--map-style is for HTML, PNG and video: SVG drawings and PDFs always draw the map flat.',
+      'usage',
+    );
+  if ((format === 'svg' || format === 'pdf' || format === 'html') && o.graphicsChip)
+    throw new OpError('--graphics-chip is for a 3D map in PNG and video.', 'usage');
   if (format === 'mp4' || format === 'webm' || format === 'gif') return videoExport(file, o, format, report);
   for (const option of VIDEO_OPTIONS) {
     if (o[option] !== undefined)
@@ -110,22 +134,46 @@ export async function exportCommand(
   return pictureExport(file, o, format);
 }
 
+/** The project with its map in the style asked for (--map-style), or as it asks itself. */
+function styled(project: Project, o: ExportCommandOptions): Project {
+  if (o.mapStyle === undefined) return project;
+  const style = oneOf(o.mapStyle, MAP_STYLES, 'map-style');
+  if (style === '3d' && !canBe3d(project))
+    throw new OpError(
+      `The 3D map is only for the cinematic-dark stage; this project's is ${project.theme.base} (loopweft theme --base).`,
+      'usage',
+    );
+  return withMapStyle(project, style);
+}
+
+/** Draws a 3D map in software, for the same bytes every time, unless the graphics chip is asked for. */
+function drawnBy(project: Project, o: ExportCommandOptions): BrowserExportOptions {
+  const in3d = mapStyleOf(project) === '3d';
+  if (o.graphicsChip && !in3d)
+    throw new OpError('--graphics-chip is for a 3D map; this one is flat (--map-style 3d).', 'usage');
+  return { software: in3d && !o.graphicsChip };
+}
+
+/** Said of a drawing or slides made from a project whose map shows in 3D elsewhere. */
+const DRAWN_FLAT = 'The map is flat here: its 3D look is for presenting, HTML, PNG and video.';
+
 async function htmlExport(file: string, o: ExportCommandOptions): Promise<CommandResult> {
   for (const option of ['step', 'allSteps', 'map', 'trim', 'scale', 'categoryWords'] as const) {
     if (o[option] !== undefined)
       throw new OpError(`--${dashed(option)} is for pictures (--png or --svg).`, 'usage');
   }
-  const project = loadProject(file);
+  const project = styled(loadProject(file), o);
+  const mapStyle = mapStyleOf(project);
   const out = o.out ?? `${stemOf(file)}.html`;
   notTheProject(file, out, 'The HTML file');
   if (!o.force && taken(out)) throw alreadyThere(out);
   const notes = o.notes !== false;
-  const made = exportHtml(project, await playerTemplate(), { notes });
+  const made = exportHtml(project, await playerTemplate(mapStyle), { notes });
   publishFile(out, made.html, o.force === true);
   const scenes = project.story.scenes.length;
   const steps = project.story.scenes.reduce((n, s) => n + s.steps.length, 0);
   const text = [
-    `Wrote ${out} (${megabytes(made.bytes)}): ${scenes} scenes, ${steps} steps, ${project.sources.length} sources; speaker notes ${notes ? 'included' : 'left out'}.`,
+    `Wrote ${out} (${megabytes(made.bytes)}): ${scenes} scenes, ${steps} steps, ${project.sources.length} sources; speaker notes ${notes ? 'included' : 'left out'}${mapStyle === '3d' ? '; the map in 3D' : ''}.`,
     ...made.warnings.map((w) => `warning: ${w}`),
   ].join('\n');
   return {
@@ -136,6 +184,7 @@ async function htmlExport(file: string, o: ExportCommandOptions): Promise<Comman
       format: 'html',
       bytes: made.bytes,
       notes,
+      mapStyle,
       images: made.images,
       fontsLeftOut: made.fontsLeftOut,
       warnings: made.warnings,
@@ -199,7 +248,8 @@ async function pictureExport(
     ...(o.forOffice ? { office: true } : {}),
   };
   checkPictureJob(job);
-  const project = loadProject(file);
+  const project = styled(loadProject(file), o);
+  const browser = format === 'png' ? drawnBy(project, o) : {};
   // Named before the browser starts: a step that isn't there, a story with no steps, a name that is taken.
   const pictures = picturesFor(project, target, format);
   const stem = stemOf(file);
@@ -216,7 +266,7 @@ async function pictureExport(
   browserForExport();
 
   const written: Written[] = [];
-  const notes = new Set<string>();
+  const notes = new Set<string>(format === 'svg' && mapStyleOf(project) === '3d' ? [DRAWN_FLAT] : []);
   const record = (event: FileEvent, path: string) => {
     for (const note of event.notes ?? []) notes.add(note);
     written.push({
@@ -231,18 +281,28 @@ async function pictureExport(
   if (steps) {
     const folder = new FolderOut(out, force);
     try {
-      await exportInBrowser(serializeProject(project), job, (event) => {
-        record(event, folder.write(event.name, event.bytes));
-      });
+      await exportInBrowser(
+        serializeProject(project),
+        job,
+        (event) => {
+          record(event, folder.write(event.name, event.bytes));
+        },
+        browser,
+      );
     } catch (error) {
       folder.abandon();
       throw error;
     }
   } else {
-    await exportInBrowser(serializeProject(project), job, (event) => {
-      publishFile(out, event.bytes, force);
-      record(event, out);
-    });
+    await exportInBrowser(
+      serializeProject(project),
+      job,
+      (event) => {
+        publishFile(out, event.bytes, force);
+        record(event, out);
+      },
+      browser,
+    );
   }
 
   const total = written.reduce((n, w) => n + w.bytes, 0);
@@ -262,12 +322,13 @@ async function pictureExport(
       out,
       format,
       what: target.kind === 'step' ? 'step' : target.kind === 'steps' ? 'all-steps' : 'map',
-      ...(format === 'png' ? { scale: job.scale } : {}),
+      ...(format === 'png' ? { scale: job.scale, mapStyle: mapStyleOf(project) } : {}),
       categoryWords: job.categoryWords,
       ...(target.kind === 'map' ? { trim: target.trim === true } : {}),
       files: written,
       bytes: total,
       ...(format === 'svg' ? { forOffice: job.office === true, notes: [...notes] } : {}),
+      ...(format === 'png' && notes.size > 0 ? { notes: [...notes] } : {}),
     },
   };
 }
@@ -355,9 +416,13 @@ async function slidesExport(file: string, o: ExportCommandOptions): Promise<Comm
     pictures.push({ key: event.key as string, jpeg: event.bytes });
   });
   const made = await slidesPdf(project, pictures);
+  const notes = mapStyleOf(project) === '3d' ? [DRAWN_FLAT] : [];
   publishFile(out, made.bytes, o.force === true);
   return {
-    text: `Wrote ${out} (slides: ${plural(made.pages, 'page')}, 16:9, ${megabytes(made.bytes.length)}).`,
+    text: [
+      `Wrote ${out} (slides: ${plural(made.pages, 'page')}, 16:9, ${megabytes(made.bytes.length)}).`,
+      ...notes.map((note) => `note: ${note}`),
+    ].join('\n'),
     data: {
       file,
       out,
@@ -366,7 +431,7 @@ async function slidesExport(file: string, o: ExportCommandOptions): Promise<Comm
       categoryWords: job.categoryWords,
       pages: made.pages,
       bytes: made.bytes.length,
-      notes: [],
+      notes,
     },
   };
 }
@@ -443,7 +508,8 @@ async function videoExport(
     categoryWords: o.categoryWords === true,
   };
   checkVideoJob(job);
-  const project = loadProject(file);
+  const project = styled(loadProject(file), o);
+  const browser = drawnBy(project, o);
   // Named before the browser starts: a scene or step that isn't there, steps out of order, a name taken.
   const plan = videoPlan(project, job);
   const out = o.out ?? `${stemOf(file)}-${plan.name}`;
@@ -455,7 +521,7 @@ async function videoExport(
   const written = new FileOut(out, force);
   let end: Extract<EventOf<VideoJob>, { type: 'video' }> | null = null;
   try {
-    await exportInBrowser(serializeProject(project), job, (event) => {
+    const take = (event: EventOf<VideoJob>) => {
       if (event.type === 'data') {
         written.append(event.bytes);
         report.progress?.(
@@ -465,7 +531,8 @@ async function videoExport(
         written.rewriteStart(event.head);
         end = event;
       }
-    });
+    };
+    await exportInBrowser(serializeProject(project), job, take, browser);
     const made = end as Extract<EventOf<VideoJob>, { type: 'video' }> | null;
     if (!made || made.size !== written.size) throw new Error('The video did not arrive whole.');
     written.finish();
@@ -501,6 +568,7 @@ async function videoExport(
       seconds: made.seconds,
       steps: plan.steps.length,
       codec: made.codec,
+      mapStyle: mapStyleOf(project),
       categoryWords: job.categoryWords,
       bytes: made.size,
       warnings: made.warnings,

@@ -29,6 +29,18 @@ describe('the player template', () => {
     expect(template).not.toMatch(/<script[^>]+src=/);
     // The example is played only by the page served on this machine, never built in.
     expect(template).not.toContain('Global Polycrisis');
+    expect(template).not.toContain('urchin barren');
+    // Nor is what draws a 3D map, in the page for a flat one.
+    expect(template).not.toContain('WebGLRenderer');
+  });
+
+  it('holds what draws a 3D map only in the page made for one, still as one file', async () => {
+    const template = await playerTemplate('3d');
+    expect(template).toContain(SLOT);
+    expect(template).toContain('WebGLRenderer');
+    expect(template).not.toMatch(/<script[^>]+src=/);
+    expect(template).not.toMatch(/(?:src|href)=["']\.?\/?assets\//);
+    expect(await buildPlayerTemplate('3d')).toBe(template);
   });
 
   it('builds to the same bytes every time', async () => {
@@ -117,6 +129,9 @@ describe('exporting a project', () => {
     for (const name of ['@fontsource-variable/inter', 'd3-force', 'zod'])
       expect(notices).toContain(`=== ${name} `);
     expect(notices).toContain('SIL OPEN FONT LICENSE');
+    // The 3D page carries Three.js, so it names its licence too; the flat page has neither.
+    expect(notices).not.toContain('=== three ');
+    expect(await playerTemplate('3d')).toContain('=== three ');
     expect(notices).not.toMatch(/\(undefined\)|node_modules/);
   });
 

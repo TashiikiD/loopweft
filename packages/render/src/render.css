@@ -1156,3 +1156,19 @@
 .lw-stage .cards.diagram-counter .cd-sub {
   margin-top: 12px;
 }
+
+/* The cinematic map (src/cinematic): its picture is a canvas, with the same badges and labels over it. */
+.lw-stage .map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lw-stage .map-cinematic .map-label {
+  font-weight: 600;
+}
+
+.lw-stage .map-cinematic.few-labels .map-label:not(.word) {
+  font-size: 30px;
+}

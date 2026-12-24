@@ -170,13 +170,22 @@ function createProgram(io: Io, env: () => Env, run: Run): Command {
 
   program
     .command('theme <file>')
-    .description('show or change how the project looks: its base theme and its palette')
+    .description(
+      'show or change how the project looks: its base theme, whether its map is presented flat or in 3D, and its palette',
+    )
     .option('--base <theme>', 'cinematic-dark (the default), light or high-contrast')
+    .option(
+      '--map-style <style>',
+      'how the map is drawn when presented, and in HTML, PNG and video exports: flat (the default) or 3d (on cinematic-dark only)',
+    )
     .option(
       '--palette <id>',
       `the palette for categories without a colour of their own: ${PALETTE_IDS.join(', ')}, or one of the project's own`,
     )
-    .option('--clear <fields...>', 'clear these: base (back to cinematic-dark), palette (back to loopweft)')
+    .option(
+      '--clear <fields...>',
+      'clear these: base (back to cinematic-dark), mapStyle (back to flat), palette (back to loopweft)',
+    )
     .option('--dry-run', DRY_RUN)
     .action((file: string, o) => run(() => themeCommand(env(), file, o))());
 
@@ -256,6 +265,14 @@ function createProgram(io: Io, env: () => Env, run: Run): Command {
     .option('--talk-timing', "mp4, webm, gif: each step until the next is due, as the talk's timing has it")
     .option('--height <pixels>', 'mp4, webm: 1080 (1920 × 1080, the default) or 720 (1280 × 720)')
     .option('--fps <n>', 'mp4, webm: 30 (the default) or 60 frames a second')
+    .option(
+      '--map-style <style>',
+      'html, png, mp4, webm, gif: draw the map flat or in 3d, whatever the project asks for (SVG and PDF are always flat)',
+    )
+    .option(
+      '--graphics-chip',
+      "png, mp4, webm, gif: draw a 3D map with this computer's graphics chip: about three times as fast as in software (the default), and it looks the same, but the file is not the same byte for byte each time",
+    )
     .option(
       '-o, --out <file>',
       'the file (or, for --all-steps, the folder) to write (default: the project name with .html, -<step>.png or .svg, -map.png or .svg, -steps or -steps-svg, -slides.pdf, -speaker-notes.pdf, -references.pdf, or -story, -<scene> or -<step>-to-<step> with .mp4, .webm or .gif)',

@@ -49,6 +49,7 @@ export {
   curveGeometry,
   type EdgeGeometry,
   edgeGeometry,
+  HEAD_LEN,
   type Pt,
   quad,
   quadLength,

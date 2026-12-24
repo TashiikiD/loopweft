@@ -60,6 +60,7 @@ export {
   type Polarity,
   type ProjectLoopOptions,
 } from './loops.ts';
+export { canBe3d, MAP_STYLES, type MapStyle, mapStyleOf, withMapStyle } from './map-style.ts';
 export { type JsonObject, MIGRATIONS, type MigrateResult, type Migration, migrate } from './migrate.ts';
 export * from './ops/index.ts';
 export {
