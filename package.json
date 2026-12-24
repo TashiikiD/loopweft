@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "description": "A studio for animated causal systems maps: draw the map, cite its evidence, tell its story step by step, present it and share it.",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "engines": {
     "node": ">=24"

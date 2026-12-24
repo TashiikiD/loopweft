@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import type { MapStyle } from '@loopweft/model';
 import { build, type Rollup } from 'vite';
 import { SLOT } from '../src/export.ts';
+import { noticesElement } from './licences.ts';
 
 const PAGE = join(dirname(fileURLToPath(import.meta.url)), '..', 'page');
 
@@ -32,8 +33,9 @@ export async function buildPlayerTemplate(style: MapStyle = 'flat'): Promise<str
 
 /**
  * A Vite page (its folder holds index.html and vite.config.ts) built in memory into one HTML file: its one
- * script, its styles and every font and image inside it, nothing loaded from anywhere else. The same sources
- * give the same bytes. `define`: values put in place of names in the script. The player's page and the export page (@loopweft/export) are built this way.
+ * script, its styles, every font and image and their licences inside it, nothing loaded from anywhere else. The same
+ * sources give the same bytes. `define`: values put in place of names in the script. The player's page and the export
+ * page (@loopweft/export) are built this way.
  */
 export async function buildOneFile(root: string, define: Record<string, string> = {}): Promise<string> {
   const result = await build({
@@ -82,6 +84,9 @@ export async function buildOneFile(root: string, define: Record<string, string> 
     () => `<script type="module">${js}</script>`,
   );
   html = html.replace(/<link rel="stylesheet" crossorigin href="[^"]+">/, () => `<style>${styles}</style>`);
+  // The licences of everything inside travel with the page, wherever a copy of it goes.
+  html = html.replace('</body>', () => `${noticesElement(scripts)}\n</body>`);
+  if (!html.includes('id="loopweft-licences"')) throw new Error(`The page in ${root} has no body to end.`);
   // Nothing may still point at a file beside the page.
   const leftover = /(?:src|href)=["']\.?\/?assets\/[^"']+["']|url\(\.?\/?assets\/[^)]+\)/.exec(html);
   if (leftover) throw new Error(`The one-file page still refers to ${leftover[0]}`);

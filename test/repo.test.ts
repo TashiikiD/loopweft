@@ -1,9 +1,11 @@
 // Source: DataViz test/repo.test.ts @ efcdbe2 (TashiikiD/DataViz, private), adapted for Loopweft.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { privateWords } from '../packages/model/scripts/polycrisis-deck.ts';
+import { OWN_NOTICE } from '../packages/player/build/licences.ts';
 import { findPrivateWords } from './private-words.ts';
 
 const root = new URL('../', import.meta.url);
@@ -24,6 +26,7 @@ const ALLOWED = [
   'Zlib',
   'CC0-1.0',
 ];
+const POLYFORM = 'PolyForm-Noncommercial-1.0.0';
 /** Fonts may also use the SIL Open Font License. */
 const FONT_LICENSES = ['OFL-1.1'];
 
@@ -57,6 +60,24 @@ describe('repository rules', () => {
         return licenses.every((l) => allowed.includes(l)) ? [] : [`${path}: ${info.license ?? 'no license'}`];
       });
     expect(offending).toEqual([]);
+  });
+
+  // The licence is a promise to every reader: the standard text under the owner's notice, and every manifest naming it.
+  it('is under the PolyForm Noncommercial License, word for word, in every package', () => {
+    const text = readFileSync(new URL('LICENSE', root), 'utf8').replace(/\r\n/g, '\n');
+    const [notice, ...rest] = text.split('\n');
+    expect(OWN_NOTICE.split('\n')).toContain(notice);
+    expect(createHash('sha256').update(rest.join('\n').trim()).digest('hex')).toBe(
+      'df23779e856a6e0136819f4072e903a9edcd091cbe4526e59e0fa6c4ec44bdd1',
+    );
+    const own = Object.entries(lock()).filter(([path]) => !path.includes('node_modules/'));
+    expect(own.length).toBeGreaterThan(5);
+    for (const [path, info] of own) {
+      const manifest = JSON.parse(
+        readFileSync(new URL(path ? `${path}/package.json` : 'package.json', root), 'utf8'),
+      ) as LockEntry;
+      expect([path, manifest.license, info.license]).toEqual([path, POLYFORM, POLYFORM]);
+    }
   });
 
   it('reads SPDX expressions licence by licence', () => {

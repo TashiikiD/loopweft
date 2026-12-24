@@ -44,6 +44,8 @@ What the file holds:
   - Loopweft's two fonts (Inter and Fraunces) are inside the file.
   - A theme that names another font shows it only where that font is installed, and the export says so.
   - Embedded images go in exactly as the project holds them: never shrunk or recompressed.
+- **Its licences**, as text that a browser neither shows nor runs: Loopweft's own and those of the fonts and code
+  inside. Anyone may open, show and share the file unchanged ([extra permissions](../PERMISSIONS.md)).
 
 The export warns when the file passes 20 MB, since many email services refuse attachments of 20 to 25 MB, and
 names the largest images. The same project always makes the same file, byte for byte.

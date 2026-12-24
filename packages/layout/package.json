@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Where things go: automatic layouts (constellation, a seeded force layout, flow), link curvature with crossing and corridor scoring, label placement and camera maths.",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "dependencies": {
     "@loopweft/model": "*",

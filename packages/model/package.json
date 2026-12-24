@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "The .loopweft file format and everything that needs no screen: schema, validation, migrations, operations, shorthand, loops, integrity checks and references.",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
