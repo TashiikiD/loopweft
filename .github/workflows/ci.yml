@@ -35,6 +35,7 @@ jobs:
       - run: npm run verify
         env:
           LOOPWEFT_REVIEW: screens
+          LOOPWEFT_E2E_RESULTS: failed-tests
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
@@ -42,6 +43,15 @@ jobs:
           path: screens
           if-no-files-found: ignore
           retention-days: 14
+      # What a failed end-to-end test left (playwright.config.ts): its trace, to open with
+      # `npx playwright show-trace <trace.zip>`.
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: failure()
+        with:
+          name: failed-tests-${{ matrix.os }}
+          path: failed-tests
+          if-no-files-found: ignore
+          retention-days: 7
 
   # The one-file HTML in Safari, Apple's own WebKit, through the driver macOS ships with (tools/safari.ts):
   # nothing is downloaded. Its screens and report are kept as the run's "safari" artifact.
