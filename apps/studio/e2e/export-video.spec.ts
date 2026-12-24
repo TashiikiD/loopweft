@@ -3,7 +3,8 @@
 // and its last frame against the picture of the step it ends on. The same frames make the same WebM, byte for
 // byte, on every system; Chrome's H.264 encoder (MP4) does on some computers and not on others (GitHub's Linux
 // and Windows servers), so there the MP4 made twice is checked frame by frame instead. With LOOPWEFT_REVIEW set
-// to a folder, the videos are saved there for the review.
+// to a folder, the videos are saved there for the review, and two GIFs or WebMs that should be the same bytes and
+// are not are both kept there (evidence.ts).
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,6 +12,7 @@ import { main } from '@loopweft/cli';
 import type { FileEvent, VideoEndEvent, VideoJob } from '@loopweft/export';
 import { exportInBrowser } from '@loopweft/export/node';
 import { expect, type Page, test } from '@playwright/test';
+import { gifsApart, sameBytes } from './evidence.ts';
 import { difference, pictures, review, text } from './pictures.ts';
 import { choose } from './story.ts';
 
@@ -169,7 +171,7 @@ test('a WebM at 720p and 60 frames a second, in the talk’s timing: as long as 
   // VP9 gives the same bytes for the same frames on every system: this checks the frames, and the file around
   // them, byte for byte.
   const second = await video(webm);
-  expect(Buffer.from(second.bytes).equals(Buffer.from(bytes))).toBe(true);
+  expect(sameBytes('S04.2a-to-S04.2b-talk-720p60.webm', bytes, second.bytes)).toBe(true);
   expect(end).toMatchObject({
     name: 'S04.2a-to-S04.2b.webm',
     width: 1280,
@@ -258,7 +260,9 @@ test('a GIF of steps: it loops, 960 × 540, as long as its video, a held frame o
   expect(end).toMatchObject({ name: 'S04.2a-to-S04.2b.gif', width: 960, height: 540, fps: 15, codec: 'gif' });
   expect(end.warnings).toEqual([]);
   const second = await video(gifJob);
-  expect(Buffer.from(second.bytes).equals(Buffer.from(first.bytes))).toBe(true);
+  // Not the same: both are kept (evidence.ts), and the failure says which frame first differs.
+  const same = sameBytes('S04.2a-to-S04.2b.gif', first.bytes, second.bytes);
+  expect(same, same ? '' : gifsApart(first.bytes, second.bytes)).toBe(true);
   review('video/S04.2a-to-S04.2b.gif', first.bytes);
 
   const shown = await decoded(page, first.bytes);
